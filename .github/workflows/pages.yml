@@ -1,0 +1,22 @@
+name: Prepare dependency lock
+on: push
+permissions:
+  contents: write
+jobs:
+  lock:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Record resolved dependencies
+        run: |
+          if test -f bun.lock; then exit 0; fi
+          bun install --lockfile-only --ignore-scripts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bun.lock
+          git commit -m "Lock dependencies for the initial Astro build"
+          git push origin HEAD:main
