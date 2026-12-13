@@ -18,7 +18,8 @@
   "host": "Vercel",
   "providers": [
     "OpenStreetMap",
-    "Leaflet"
+    "UNPKG",
+    "Taipei Open Data"
   ],
   "ga": "configured",
   "measurement": [
@@ -26,8 +27,8 @@
     "The map homepage and About page on both domains."
   ],
   "features": [
-    "使用附近站點時，瀏覽器會請求位置權限以計算距離。拒絕後仍能手動搜尋。可在瀏覽器撤銷權限。載入圖磚、地圖程式與站點資料時，OpenStreetMap 圖磚服務、CDN 及資料提供者可能收到 IP、請求時間與要求的資源。圖磚範圍可能透露正在查看的區域。",
-    "Nearby search requests location permission to calculate distance. You can search manually if you decline and revoke permission in browser settings. OpenStreetMap tile services, a CDN and data providers may receive your IP address, request time and requested resources. Tile requests can reveal the area in view."
+    "使用附近站點時，瀏覽器會請求位置權限，在裝置上計算距離。拒絕後仍能手動搜尋。可在瀏覽器撤銷權限。載入圖磚、地圖程式與站點資料時，OpenStreetMap、提供 Leaflet 的 UNPKG 及臺北市站點資料服務可能收到 IP、請求時間與要求的資源。圖磚範圍可能透露正在查看的區域。",
+    "Nearby search requests location permission to calculate distance on your device. You can search manually if you decline and revoke permission in browser settings. OpenStreetMap, UNPKG (for Leaflet) and the Taipei station feed may receive your IP address, request time and requested resources. Tile requests can reveal the area in view."
   ],
   "limits": [
     "本站為獨立地圖。臺北市政府站點資料可能延遲，實際借還以現場為準。直線距離不代表步行路線。地圖資料來自 OpenStreetMap 貢獻者，使用時請保留來源標示。",
@@ -36,9 +37,13 @@
   "retention": {
     "region": null,
     "logs": null,
-    "ga": null,
+    "ga": [
+      "事件資料 2 個月、使用者資料 14 個月，新的使用者活動會重設該使用者的保存期限",
+      "2 months for event data and 14 months for user data, with the user retention period reset on new activity"
+    ],
     "other": null,
     "basis": null
   },
-  "releases": []
+  "releases": [],
+  "gaCheckedOn": "2026-12-13"
 }

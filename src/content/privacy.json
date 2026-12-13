@@ -78,8 +78,8 @@
         "We and the providers above process data through network transfers, controlled storage or aggregate reporting in {{region}}. The grounds and transfer arrangements are {{basis}}."
       ],
       [
-        "連線紀錄保留{{logs}}。GA4 設定為{{ga}}，彙總報表可有不同期限。其餘保存期限為{{other}}。目的消失或期限屆滿時，我們會依適用法律刪除或停止使用資料，依法須保存者除外。",
-        "Connection logs are kept for {{logs}}. GA4 uses {{ga}}. Aggregated reports can have a different lifetime. Other retention periods are {{other}}. When the purpose ends or the period expires, we delete or stop using data as applicable law requires, subject to mandatory retention."
+        "連線紀錄保留{{logs}}。其餘保存期限為{{other}}。目的消失或期限屆滿時，我們會依適用法律刪除或停止使用資料，依法須保存者除外。",
+        "Connection logs are kept for {{logs}}. Other retention periods are {{other}}. When the purpose ends or the period expires, we delete or stop using data as applicable law requires, subject to mandatory retention."
       ]
     ]
   },

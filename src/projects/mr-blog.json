@@ -36,9 +36,13 @@
   "retention": {
     "region": null,
     "logs": null,
-    "ga": null,
+    "ga": [
+      "事件資料 2 個月、使用者資料 14 個月，新的使用者活動會重設該使用者的保存期限",
+      "2 months for event data and 14 months for user data, with the user retention period reset on new activity"
+    ],
     "other": null,
     "basis": null
   },
-  "releases": []
+  "releases": [],
+  "gaCheckedOn": "2026-12-13"
 }

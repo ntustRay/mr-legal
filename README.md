@@ -23,8 +23,15 @@ bun run review
 
 1. 複製 `src/projects/shade-room.json`，以網址 slug 命名，例如 `my-app.json`。確認 slug 與檔名一致，並設定空陣列 `releases`。
 2. 更新站名、HTTPS 網址、用途、處理流程、使用限制、供應商與功能標籤。標籤必須存在於 `src/content/settings.json`。請使用已核實的資料，勿提交非公開資訊。
-3. `ga` 可設成 `configured`、`conditional` 或 `off`。有 ID 只代表程式已設定。正式發布前逐站確認 Network、GA 即時報表、事件及拒絕追蹤時的行為。停用分析會省略 GA 章節。
+3. `ga` 可設成 `configured`、`conditional` 或 `off`。新增專案務必清空 `gaCheckedOn` 和所有 `retention` 欄位。只有完成正式站與 GA4 後台核對後，才能填入測試日期和保存設定。停用分析會省略 GA 章節。
 4. 執行 `bun run check` 並檢查 `/{slug}/zh-TW/privacy/` 和 `/{slug}/en/terms/`。所有正式 URL 都以 `/mr-legal` 開頭。新服務不必修改路由。
+
+## 重跑正式站檢查
+
+1. 在 [Check public analytics behaviour](https://github.com/ntustRay/mr-legal/actions/workflows/audit.yml) 選擇 Run workflow。更新測試腳本或該工作流程也會觸發。測試只瀏覽公開頁面，不登入、不提交表單、不讀取訪客資料。
+2. 查看 observe 工作的 OBSERVATION 行。每個首頁都使用全新的 Chromium 環境分別測試一般、查詢參數、片段、DNT、GPC。其他指定路徑只測一般瀏覽。測試在 DOMContentLoaded 後觀察 4 秒，攔截 GA 收數和廣告請求。標記 local、session、indexed 僅表示此時有資料存在，沒有記錄內容。這無法涵蓋登入、互動、延遲載入或使用者撤回同意後的行為。
+3. 比對 tag、ga-cookie、page_view 和 stream 指紋（Measurement ID 的 SHA-256 前 12 位），確認頁面與目標串流一致。collect-blocked 表示測試攔截請求。CI 通過不等於 GA4 已收數。一般瀏覽也可能因同意設定而完全沒有事件。
+4. 在 GA4 管理介面核對資料串流、事件及使用者期限、新活動重設開關。只有首頁在尚未點選同意前已寫入 Cookie 且嘗試送出瀏覽事件，才可沿用本版「已實測」文案。修改追蹤、同意流程、網域或保存設定時先清除舊實測日期，重測後依觀察調整說明。不得將測試輸出當作合法依據或自動發布政策。
 
 ## 摘要與生效文件
 

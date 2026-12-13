@@ -28,7 +28,7 @@ const siteSchema=z.strictObject({
   name:pair, urls:z.array(z.url({protocol:/^https$/})).min(1), scope:pair,
   modules:z.array(text.refine(k=>Object.hasOwn(config.modules,k))).min(1),
   host:text, providers:z.array(text), ga:z.enum(['configured','conditional','off']),
-  measurement:pair, features:pair, limits:pair,
+  measurement:pair, features:pair, limits:pair, gaCheckedOn:date.nullable().default(null),
   retention:z.strictObject({region:timing,logs:timing,ga:timing,other:timing,basis:timing}),
   releases:z.array(entry.extend({digest:z.string().regex(/^[a-f0-9]{64}$/)}))
 })
@@ -45,9 +45,12 @@ export const title=(s:Site,k:Doc,i:Lang,review=false)=>{
 export function validate(raw:unknown){
   const site=siteSchema.parse(raw)
   if(new Set(site.modules).size!==site.modules.length) throw Error('Duplicate module')
+  if(site.gaCheckedOn && (site.gaCheckedOn>new Date().toISOString().slice(0,10)||!site.retention.ga))
+    throw Error('An analytics check needs a valid past or current date and retention details')
   if(site.releases.length){
     if(!config.operator||Object.values(site.retention).some(v=>!v)) throw Error('Incomplete operator or retention fields')
     if(site.ga==='conditional') throw Error('Confirm whether GA is active')
+    if(site.ga==='configured'&&!site.gaCheckedOn) throw Error('Verify GA before release')
     for(const [i,r] of site.releases.entries()){
       if(r.date>new Date().toISOString().slice(0,10)||site.releases.slice(0,i).some(other=>other.date<r.date||other.version===r.version))
         throw Error('Invalid release timeline')
@@ -90,6 +93,15 @@ export function sections(s:Site,k:Doc,i:Lang,review=false) {
       return fields[key]
     }))
     if(body.some(line=>/\{\{|\}\}/.test(line))) throw Error('Unresolved variable')
+    if(id==='host'&&s.host==='GitHub Pages'){
+      body.unshift(translate(i)('GitHub Pages 會基於安全目的記錄訪客 IP 位址，即使你沒有登入 GitHub。','GitHub Pages logs visitor IP addresses for security, even if you are signed out of GitHub.'))
+    }
+    if(id==='analytics'&&s.ga==='configured'&&s.gaCheckedOn&&s.retention.ga){
+      body.push(translate(i)(
+        `${s.gaCheckedOn} 實測時，一般瀏覽器開啟首頁後，尚未點選同意就已寫入 GA Cookie 並嘗試送出瀏覽事件。GA4 後台設定為${s.retention.ga[i]}。彙總報表的保存時間可能不同。`,
+        `On ${s.gaCheckedOn}, a fresh browser visiting the homepage set GA cookies and attempted a page view before any consent click. GA4 retention is set to ${s.retention.ga[i]}. Aggregate reports may have a different lifetime.`
+      ))
+    }
     if (id==='analytics'&&s.ga==='conditional') {
       body.unshift(i===0?'只有正式環境設定有效的追蹤 ID 時，才會啟用以下統計。':'The following measurement is enabled only when a valid tracking ID is configured in production.')
     }

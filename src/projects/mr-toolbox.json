@@ -18,10 +18,10 @@
   ],
   "host": "Vercel",
   "providers": [],
-  "ga": "conditional",
+  "ga": "configured",
   "measurement": [
-    "只有正式首頁在設定有效 ID 後才會載入 GA4。各工具頁不載入此追蹤程式。",
-    "Only the production homepage loads GA4 when a valid ID is configured. Individual tool pages omit this tracker."
+    "只統計正式首頁。各工具頁不載入這段追蹤程式。",
+    "Only the production homepage is measured. Individual tool pages omit this tracker."
   ],
   "features": [
     "內建轉檔由瀏覽器處理。啟動 OCR 會下載語言模型。錄音、辨識與翻譯可能依賴裝置權限及瀏覽器供應商的服務。拒絕權限會限制相關功能。開啟外部工具後，請先查看對方的資料政策。",
@@ -34,9 +34,13 @@
   "retention": {
     "region": null,
     "logs": null,
-    "ga": null,
+    "ga": [
+      "事件資料 2 個月、使用者資料 14 個月，新的使用者活動會重設該使用者的保存期限",
+      "2 months for event data and 14 months for user data, with the user retention period reset on new activity"
+    ],
     "other": null,
     "basis": null
   },
-  "releases": []
+  "releases": [],
+  "gaCheckedOn": "2026-12-13"
 }

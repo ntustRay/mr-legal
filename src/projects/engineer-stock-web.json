@@ -26,8 +26,8 @@
     "Home, screening, comparison, stock list, data sources and privacy pages. Account pages and verification links are outside the tracking list."
   ],
   "features": [
-    "會員服務啟用時，Supabase 處理 Email 登入驗證、顯示名稱、追蹤股票與偏好。登入 Cookie 用來維持工作階段。未登入無法同步個人清單。登入後可到 /account 修改名稱或刪除帳號，連同個人資料與追蹤清單一併刪除。",
-    "When membership is enabled, Supabase handles email authentication, display name, watched stocks and preferences. A session cookie keeps you signed in. Watchlist sync requires sign-in. Use /account to update your name or delete your account, profile and watchlist."
+    "會員功能使用 Email 與密碼驗證。對應的 Supabase 專案位於東京。啟用會員服務後，登入 Cookie 維持工作階段，顯示名稱、追蹤股票與偏好用於同步個人清單。依網站設計，登入後可在 /account 修改名稱或刪除帳號、個人資料與追蹤清單。",
+    "Membership uses email and password authentication. The associated Supabase project is in Tokyo. When membership is enabled, a session cookie keeps you signed in and your display name, watched stocks and preferences support account sync. The account page at /account is designed to let you update your name or delete your account, profile and watchlist."
   ],
   "limits": [
     "行情或財報可能延遲、缺漏或更正。篩選結果只供研究，不構成個別投資建議、交易指令或獲利保證。請核對交易所與公司公告。",
@@ -36,9 +36,13 @@
   "retention": {
     "region": null,
     "logs": null,
-    "ga": null,
+    "ga": [
+      "事件資料 2 個月、使用者資料 14 個月，新的使用者活動會重設該使用者的保存期限",
+      "2 months for event data and 14 months for user data, with the user retention period reset on new activity"
+    ],
     "other": null,
     "basis": null
   },
-  "releases": []
+  "releases": [],
+  "gaCheckedOn": "2026-12-13"
 }

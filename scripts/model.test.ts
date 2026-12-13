@@ -20,8 +20,23 @@ test('reject incomplete, untranslated or unsafe fields and unknown modules',()=>
   for(const bad of [{scope:['內容','']},{name:['name','待補']},{urls:['javascript:alert(1)']},{modules:['unknown']},{host:''},{features:['[TODO]','fix']}])
     assert.throws(()=>validate({...sites[0],...bad}))
 })
+test('dated observations require retention and cannot expose draft fields',()=>{
+  const site=sites[0]
+  assert.throws(()=>validate({...site,gaCheckedOn:'2999-01-01'}),/analytics check/)
+  assert.throws(()=>validate({...site,gaCheckedOn:'2026-01-01',retention:{...site.retention,ga:null}}),/analytics check/)
+  for(const s of sites){
+    for(const i of [0,1] as const){
+      const analytics=sections(s,'privacy',i).find(c=>c.id==='analytics')
+      if(s.ga!=='configured'||!s.gaCheckedOn)continue
+      assert.ok(s.retention.ga)
+      assert.ok(analytics?.body.some(line=>line.includes(s.gaCheckedOn??'')&&line.includes(s.retention.ga?.[i]??'')))
+      const unchecked=sections({...s,gaCheckedOn:null},'privacy',i)
+      assert.ok(!unchecked.some(c=>c.body.some(line=>line.includes(s.gaCheckedOn??''))))
+    }
+  }
+})
 test('unverified settings cannot create a release',()=>{
-  assert.throws(()=>validate({...sites[0],retention:{region:null,logs:null,ga:null,other:null,basis:null},releases:[{version:'1.0.0',summary:['摘要','summary'],date:'2026-01-01',digest:'a'.repeat(64)}]}),/Incomplete/)
+  assert.throws(()=>validate({...sites[0],gaCheckedOn:null,retention:{region:null,logs:null,ga:null,other:null,basis:null},releases:[{version:'1.0.0',summary:['摘要','summary'],date:'2026-01-01',digest:'a'.repeat(64)}]}),/Incomplete/)
 })
 test('the editor is never a fallback operator in guides or review copies',()=>{
   const original=config.operator
@@ -93,10 +108,11 @@ test('incomplete retention or conditional GA prevent release even with an operat
   const original=config.operator
   try {
     config.operator=['測試','Test']
-    const candidate={...sites[0],ga:'conditional',retention:{region:null,logs:null,ga:null,other:null,basis:null},releases:[{version:'1.0.0',summary:['摘要','summary'],date:'2026-01-01',digest:'a'.repeat(64)}]}
+    const candidate={...sites[0],gaCheckedOn:null,ga:'conditional',retention:{region:null,logs:null,ga:null,other:null,basis:null},releases:[{version:'1.0.0',summary:['摘要','summary'],date:'2026-01-01',digest:'a'.repeat(64)}]}
     assert.throws(()=>validate(candidate),/Incomplete/)
     const filled=Object.fromEntries(Object.keys(candidate.retention).map(k=>[k,['測試','Test']]))
     assert.throws(()=>validate({...candidate,retention:filled}),/Confirm whether GA/)
-    assert.equal(validate({...candidate,retention:filled,ga:'configured'}).releases.length,1)
+    assert.throws(()=>validate({...candidate,retention:filled,ga:'configured'}),/Verify GA/)
+    assert.equal(validate({...candidate,gaCheckedOn:'2026-01-01',retention:filled,ga:'configured'}).releases.length,1)
   } finally {config.operator=original}
 })

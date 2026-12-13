@@ -28,8 +28,8 @@
     "Home, Demo and Source pages. Member projects and share links are outside the tracking list."
   ],
   "features": [
-    "Demo 選圖不會自動上傳。離開或重整頁面會清除未儲存的比對。使用 GitHub 登入後選擇儲存時，Supabase 會處理身分、專案、截圖與比對結果。建立分享連結後，持有連結者可在七天內查看，或直到你撤銷。撤銷無法收回他人已另存的副本。",
-    "Selecting files in Demo does not upload them automatically. Leaving or refreshing clears unsaved comparisons. If you sign in with GitHub and save a comparison, Supabase processes identity, project data, screenshots and results. Anyone with a share link may view it for seven days or until revoked. Revocation cannot retrieve copies already saved."
+    "Demo 選圖不會自動上傳。使用 GitHub 登入並選擇儲存後，Supabase 處理帳號、專案、截圖與比對結果，專案位於東京。分享連結預設 7 天到期，可提前撤銷。撤銷後不再核發圖片網址，已核發的網址最多仍可使用 60 秒，對方已下載的副本不受影響。刪除專案或比對時會排入圖片清理工作，失敗時可重試。",
+    "Selecting files in Demo does not automatically upload them. Signing in with GitHub and choosing to save sends account, project, screenshot and comparison data to Supabase. The project is in Tokyo. Share links expire after seven days by default. Revoking a link stops new image URLs, but issued URLs can work for up to 60 more seconds. Downloaded copies remain. Deleting a project or comparison queues image removal with retries."
   ],
   "limits": [
     "上傳前請遮蔽金鑰、客戶資料與內部網址。請僅分享你有權公開的畫面。比對結果受尺寸與閾值影響，發布前請人工複核。",
@@ -38,9 +38,13 @@
   "retention": {
     "region": null,
     "logs": null,
-    "ga": null,
+    "ga": [
+      "事件資料 2 個月、使用者資料 14 個月，新的使用者活動會重設該使用者的保存期限",
+      "2 months for event data and 14 months for user data, with the user retention period reset on new activity"
+    ],
     "other": null,
     "basis": null
   },
-  "releases": []
+  "releases": [],
+  "gaCheckedOn": "2026-12-13"
 }

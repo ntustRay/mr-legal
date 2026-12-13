@@ -22,14 +22,14 @@
     "Neon",
     "GitHub"
   ],
-  "ga": "conditional",
+  "ga": "configured",
   "measurement": [
-    "追蹤程式只允許 github-kanban-ntustray.vercel.app 的未登入首頁與 Demo。github-kanban-rho.vercel.app 和登入後的工作區不在追蹤範圍內。",
-    "The tracker allows only the signed-out homepage and Demo on github-kanban-ntustray.vercel.app. It excludes github-kanban-rho.vercel.app and the signed-in workspace."
+    "僅統計 github-kanban-ntustray.vercel.app 的未登入首頁與 Demo。從 github-kanban-rho.vercel.app 進入時會轉址到主站，轉址後仍可能計入瀏覽。登入後的工作區不掛載此追蹤元件。",
+    "Only the signed-out homepage and Demo on github-kanban-ntustray.vercel.app are measured. Visits through github-kanban-rho.vercel.app redirect to the main site and may be counted there. The signed-in workspace omits this tracker."
   ],
   "features": [
-    "Demo 不讀取真實專案。登入後，GitHub 依授權提供身分及可讀取的儲存庫資訊，可能涵蓋私有專案與文件。本站使用工作階段 Cookie，透過 Neon 儲存帳號、同步資訊、看板排序、備註和修改紀錄。可撤銷 Agent token，或到 GitHub 撤銷應用程式權限。停止授權不會自動刪除既有看板資料，請另行申請刪除。",
-    "Demo does not read your actual projects. GitHub supplies identity and permitted repository information, which may include private projects and files. We use a session cookie and store account details, sync data, board order, notes and change history in Neon. Revoke agent tokens in the app or revoke app permissions in GitHub. Revocation alone does not erase existing board data. Contact us to request deletion."
+    "Demo 不讀取真實專案。登入後，GitHub 依授權提供身分及可讀取的儲存庫資訊，可能涵蓋私有專案與文件。本站使用工作階段 Cookie，透過 Neon 儲存帳號、同步資訊、看板排序、備註和修改紀錄。可撤銷 Agent token，或到 GitHub 撤銷應用程式權限。停止授權不會自動刪除既有看板資料，請另行申請刪除。 Neon 專案位於新加坡。登入工作階段設定為 7 天，持續使用時可續期。工作階段到期不會刪除看板。",
+    "Demo does not read your actual projects. GitHub supplies identity and permitted repository information, which may include private projects and files. We use a session cookie and store account details, sync data, board order, notes and change history in Neon. Revoke agent tokens in the app or revoke app permissions in GitHub. Revocation alone does not erase existing board data. Contact us to request deletion. The Neon project is in Singapore. A session lasts seven days and can be renewed during use. Expiry does not delete the board."
   ],
   "limits": [
     "只可連結你有權授權的專案。請限制 Agent 權限並保管憑證，發現外洩時立即撤銷。具有寫入權限的 Agent 可修改看板內容。",
@@ -38,9 +38,13 @@
   "retention": {
     "region": null,
     "logs": null,
-    "ga": null,
+    "ga": [
+      "事件資料 2 個月、使用者資料 14 個月，新的使用者活動會重設該使用者的保存期限",
+      "2 months for event data and 14 months for user data, with the user retention period reset on new activity"
+    ],
     "other": null,
     "basis": null
   },
-  "releases": []
+  "releases": [],
+  "gaCheckedOn": "2026-12-13"
 }

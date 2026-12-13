@@ -57,14 +57,19 @@ export function pages(review=false){
    const service=`<div class="service"><span class="stamp">${icon(marks[s.slug]||'folder')}</span><div><strong>${esc(s.name[i])}</strong><small>${esc(s.scope[i])}</small></div></div>`
    const go=(kind:Doc)=>`<a class="doclink" href="${base+link(s,i,kind)}" aria-label="${esc(s.name[i])} · ${title(s,kind,i,review)}">${title(s,kind,i,review)}${icon('arrow')}</a>`
    const modules=s.modules.map(m=>tag(config.modules[m][i])).join('')
-   if(detail)return `<div class="row data" ${attributes}>${service}<div class="tags">${modules}</div><span>${esc([s.host,...s.providers].join(' · '))}</span><div class="ga">${s.ga==='off'?t('未使用','Off'):s.ga==='conditional'?t('依環境啟用','Conditional'):t('已設定','Configured')}${go('privacy')}</div></div>`
+   if(detail){
+    const status=s.ga==='off'?t('未使用','Off'):s.ga==='conditional'?t('依環境啟用','Conditional'):
+      s.gaCheckedOn?t('已實測','Tested'):t('已設定','Configured')
+    const checked=s.ga==='configured'&&s.gaCheckedOn?`<small>${s.gaCheckedOn}</small>`:''
+    return `<div class="row data" ${attributes}>${service}<div class="tags">${modules}</div><span>${esc([s.host,...s.providers].join(' · '))}</span><div class="ga"><div>${status}${checked}</div>${go('privacy')}</div></div>`
+   }
    return `<div class="row" ${attributes}>${service}<div class="tags">${modules}</div><div class="docs">${go('privacy')}${go('terms')}</div></div>`
   }
   const hero=`<section class="hero"><div><h1>${t('隱私與使用條款','Privacy and terms')}</h1><p>${t('選擇你使用的服務，了解資料如何處理，以及你能做哪些選擇。','Choose a service to see how it handles data and what you can control.')}</p></div>${artwork}</section>`
   const note=review?t('內部審閱版，所有草稿均未生效。','Internal review only. Drafts are not in force.'):t('「資料使用說明」與「使用須知」是功能摘要。正式文件另標生效日。','Data use and usage guides are summaries. Published policies and terms carry effective dates.')
   add(home(i),home(other),menu[0][2],'home',hero+filter+`<div class="row cols"><span>${t('服務','Service')}</span><span>${t('相關功能','Features')}</span><span>${t('文件','Documents')}</span></div>`+list.map(s=>row(s,false)).join('')+empty+`<p class="muted">${note}</p>`)
   const intro=(heading:string,description:string)=>`<section class="intro"><h1>${heading}</h1><p>${description}</p></section>`
-  add(directory(i,'dashboard'),directory(other,'dashboard'),menu[1][2],'dashboard',intro(menu[1][2],t('比較各服務的功能與第三方服務。GA4 欄位顯示程式設定，無法據此確認實際收數。','Compare features and providers. GA4 reflects code configuration, not verified traffic.'))+filter+`<div class="row data cols"><span>${t('服務','Service')}</span><span>${t('相關功能','Features')}</span><span>${t('主機及供應商','Hosting and providers')}</span><span>GA4</span></div>`+list.map(s=>row(s,true)).join('')+empty)
+  add(directory(i,'dashboard'),directory(other,'dashboard'),menu[1][2],'dashboard',intro(menu[1][2],t('「已實測」代表首頁曾寫入 GA Cookie 並嘗試送出瀏覽事件，測試時已攔截該事件。點選資料使用說明可查看保存期限和追蹤選項。','Tested homepages set GA cookies and attempted a page view. We blocked the test event before delivery. Open a data use guide for retention periods and tracking choices.'))+filter+`<div class="row data cols"><span>${t('服務','Service')}</span><span>${t('相關功能','Features')}</span><span>${t('主機及供應商','Hosting and providers')}</span><span>GA4</span></div>`+list.map(s=>row(s,true)).join('')+empty)
   const timeline=[...config.history.map(h=>({...h,name:'MR Legal Center',links:''})),...list.flatMap(s=>s.releases.map(h=>({...h,name:s.name[i],links:docs.map(k=>`<a href="${base+link(s,i,k,h.version)}">${title(s,k,i)}</a>`).join(' · ')})))].sort((a,b)=>b.date.localeCompare(a.date))
   add(directory(i,'history'),directory(other,'history'),menu[2][2],'history',intro(menu[2][2],t('中心改版與各服務已生效的政策版本。','Site changes and published policy versions.'))+timeline.map(h=>`<section class="event"><time>${h.date}</time><div><strong>${esc(h.name)}　v${h.version}</strong><p>${esc(h.summary[i])}</p>${h.links}</div></section>`).join(''))
   for(const s of list)for(const k of docs)for(const index of [-1,...s.releases.keys()]){
