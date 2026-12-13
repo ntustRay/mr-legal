@@ -1,0 +1,24 @@
+name: Check public analytics behaviour
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/audit.mjs, .github/workflows/audit.yml]
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install isolated browser dependency
+        run: |
+          npm install --prefix scripts --no-save --no-package-lock --ignore-scripts playwright@1.58.2
+          scripts/node_modules/.bin/playwright install chromium --only-shell
+      - run: node scripts/audit.mjs
