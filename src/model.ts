@@ -87,6 +87,9 @@ export function sections(s:Site,k:Doc,i:Lang,review=false) {
       return fields[key]
     }))
     if(body.some(line=>/\{\{|\}\}/.test(line))) throw Error('Unresolved variable')
+    if (id==='analytics'&&s.ga==='conditional') {
+      body.unshift(i===0?'只有正式環境設定有效的追蹤 ID 時，才會啟用以下統計。':'The following measurement is enabled only when a valid tracking ID is configured in production.')
+    }
     return {id,label:item.title[i],body}
   })
 }

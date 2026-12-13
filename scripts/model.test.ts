@@ -38,3 +38,22 @@ test('review and public builds are isolated',()=>{
   }
   for(const p of pages(true))assert.ok(p.body.includes(config.email))
 })
+test('conditional GA disclosures and hosting details appear in both languages',()=>{
+  const s=validate({...sites[0],ga:'conditional',releases:[]})
+  for(const i of [0,1] as const){
+    const data=sections(s,'privacy',i)
+    assert.match(data.find(c=>c.id==='analytics')?.body[0]??'',/追蹤 ID|tracking ID/)
+    assert.ok(data.find(c=>c.id==='host')?.body[0].includes(s.host))
+  }
+})
+test('incomplete retention or conditional GA prevent release even with an operator',()=>{
+  const original=config.operator
+  try {
+    config.operator=['測試','Test']
+    const candidate={...sites[0],ga:'conditional',retention:{region:null,logs:null,ga:null,other:null,basis:null},releases:[{version:'1.0.0',summary:['摘要','summary'],date:'2026-01-01',digest:'a'.repeat(64)}]}
+    assert.throws(()=>validate(candidate),/Incomplete/)
+    const filled=Object.fromEntries(Object.keys(candidate.retention).map(k=>[k,['測試','Test']]))
+    assert.throws(()=>validate({...candidate,retention:filled}),/Confirm whether GA/)
+    assert.equal(validate({...candidate,retention:filled,ga:'configured'}).releases.length,1)
+  } finally {config.operator=original}
+})

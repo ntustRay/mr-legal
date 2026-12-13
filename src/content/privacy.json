@@ -6,8 +6,8 @@
     ],
     "body": [
       [
-        "{{operator}} 經營「{{name}}」，提供{{scope}}。本政策適用於 {{url}}。",
-        "{{operator}} operates {{name}}, which provides {{scope}}. This policy covers {{url}}."
+        "{{operator}} 經營「{{name}}」，提供{{scope}}。適用網址為 {{url}}。",
+        "{{operator}} operates {{name}}, which provides {{scope}}. This information applies to {{url}}."
       ]
     ]
   },
