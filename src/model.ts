@@ -73,14 +73,15 @@ export function sections(s:Site,k:Doc,i:Lang,review=false) {
   const keys=k==='privacy'?
     ['intro','features','host',...(s.ga==='off'?[]:['analytics','choice']),...(formal?['retention']:['info']),'rights',...(formal?['changes']:[])]:
     formal?['intro','limits','safety','licence','availability','updates']:['limits','termsGuide']
-  const fields:Record<string,string>={operator:config.operator?.[i]??config.editor, name:s.name[i], scope:s.scope[i],
+  const operator=config.operator?.[i]??(i===0?'（營運者待確認）':'(operator pending verification)')
+  const fields:Record<string,string>={operator, name:s.name[i], scope:s.scope[i],
     url:s.urls.join(' · '), analytics:s.measurement[i], features:s.features[i],host:s.host,
     limits:s.limits[i],contact:config.email}
   for(const [key,value] of Object.entries(s.retention)){
     fields[key]=value?.[i]??pending[key as keyof typeof pending][i]
   }
   return keys.map(id=>{
-    const item=src[id]??shared[id]
+    const item=id==='intro'&&!formal&&!config.operator ? shared.service : src[id]??shared[id]
     if(!item)throw Error('Missing section '+id)
     const body=item.body.map(row=>row[i].replace(/\{\{(\w+)\}\}/g,(_,key)=>{
       if(!fields[key]) throw Error('Missing value '+key)

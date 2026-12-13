@@ -1,4 +1,13 @@
 {
+  "service": {
+    "title": ["服務範圍", "Service overview"],
+    "body": [
+      [
+        "「{{name}}」提供{{scope}}。適用網址為 {{url}}。",
+        "{{name}} provides {{scope}}. This guide covers {{url}}."
+      ]
+    ]
+  },
   "termsGuide": {
     "title": [
       "使用與分享",

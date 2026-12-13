@@ -2,7 +2,7 @@
   "editor": "MingRay",
   "email": "ntustray.opensource@gmail.com",
   "operator": null,
-  "release": "1.0.0",
+  "release": "1.0.1",
   "date": "2026-12-13",
   "modules": {
     "comments": [
@@ -78,6 +78,14 @@
     ]
   ],
   "history": [
+    {
+      "version": "1.0.1",
+      "date": "2026-12-13",
+      "summary": [
+        "營運者尚未確認時，資料使用說明只列出服務範圍與網址。",
+        "Data use guides now describe the service and its URLs without naming an unverified operator."
+      ]
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-13",

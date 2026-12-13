@@ -23,6 +23,29 @@ test('reject incomplete, untranslated or unsafe fields and unknown modules',()=>
 test('unverified settings cannot create a release',()=>{
   assert.throws(()=>validate({...sites[0],retention:{region:null,logs:null,ga:null,other:null,basis:null},releases:[{version:'1.0.0',summary:['摘要','summary'],date:'2026-01-01',digest:'a'.repeat(64)}]}),/Incomplete/)
 })
+test('the editor is never a fallback operator in guides or review copies',()=>{
+  const original=config.operator
+  const site={...sites[0],releases:[]}
+  try {
+    config.operator=null
+    for(const i of [0,1] as const){
+      const intro=sections(site,'privacy',i)[0]
+      assert.equal(intro.id,'intro')
+      assert.equal(intro.label,i===0?'服務範圍':'Service overview')
+      assert.ok(intro.body[0].includes(site.urls[0]))
+      assert.ok(!intro.body[0].includes(config.editor))
+      for(const kind of ['privacy','terms'] as const){
+        const draft=sections(site,kind,i,true)[0].body[0]
+        assert.match(draft,/營運者待確認|operator pending verification/)
+        assert.ok(!draft.includes(config.editor))
+      }
+    }
+    config.operator=['測試公司','Test Company']
+    for(const i of [0,1] as const){
+      assert.ok(sections(site,'privacy',i)[0].body[0].includes(config.operator[i]))
+    }
+  } finally {config.operator=original}
+})
 test('fingerprint covers translations and service-specific copy',()=>{
   const s=sites[0]
   assert.notEqual(digest(current(s)),digest(current({...s,limits:['其他','Something else']})))
