@@ -5,7 +5,8 @@
     "GitHub Kanban"
   ],
   "urls": [
-    "https://github-kanban-ntustray.vercel.app/"
+    "https://github-kanban-ntustray.vercel.app/",
+    "https://github-kanban-rho.vercel.app/"
   ],
   "scope": [
     "由 GitHub 授權同步專案並管理看板",
@@ -23,8 +24,8 @@
   ],
   "ga": "conditional",
   "measurement": [
-    "設定有效 ID 後，僅限未登入首頁及 Demo。登入後的工作區不掛載這個分析元件。",
-    "With a valid ID, only the signed-out homepage and Demo. The signed-in workspace omits this analytics component."
+    "追蹤程式只允許 github-kanban-ntustray.vercel.app 的未登入首頁與 Demo。github-kanban-rho.vercel.app 和登入後的工作區不在追蹤範圍內。",
+    "The tracker allows only the signed-out homepage and Demo on github-kanban-ntustray.vercel.app. It excludes github-kanban-rho.vercel.app and the signed-in workspace."
   ],
   "features": [
     "Demo 不讀取真實專案。登入後，GitHub 依授權提供身分及可讀取的儲存庫資訊，可能涵蓋私有專案與文件。本站使用工作階段 Cookie，透過 Neon 儲存帳號、同步資訊、看板排序、備註和修改紀錄。可撤銷 Agent token，或到 GitHub 撤銷應用程式權限。停止授權不會自動刪除既有看板資料，請另行申請刪除。",
