@@ -6,8 +6,8 @@
     ],
     "body": [
       [
-        "{{operator}} 經營「{{name}}」，提供{{scope}}。適用網址為 {{url}}。",
-        "{{operator}} operates {{name}}, which provides {{scope}}. This information applies to {{url}}."
+        "「{{name}}」由 {{operator}} 以 {{brand}} 品牌營運，提供{{scope}}。適用網址為 {{url}}。",
+        "{{name}} is operated by {{operator}} under the {{brand}} brand. It provides {{scope}}. This information applies to {{url}}."
       ]
     ]
   },

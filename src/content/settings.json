@@ -1,8 +1,9 @@
 {
   "editor": "MingRay",
+  "brand": "MR Studio",
   "email": "ntustray.opensource@gmail.com",
-  "operator": null,
-  "release": "1.0.1",
+  "operator": ["MingRay Hsu", "MingRay Hsu"],
+  "release": "1.0.2",
   "date": "2026-12-13",
   "modules": {
     "comments": [
@@ -78,6 +79,14 @@
     ]
   ],
   "history": [
+    {
+      "version": "1.0.2",
+      "date": "2026-12-13",
+      "summary": [
+        "頁尾採用 MR Studio 品牌，資料使用說明與使用須知列明營運者為 MingRay Hsu。",
+        "The footer now shows the MR Studio brand. Both guides identify MingRay Hsu as the operator."
+      ]
+    },
     {
       "version": "1.0.1",
       "date": "2026-12-13",

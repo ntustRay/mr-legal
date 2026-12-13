@@ -6,8 +6,8 @@
     ],
     "body": [
       [
-        "{{operator}} 透過 {{url}} 提供「{{name}}」的{{scope}}。請在使用前閱讀本條款。如不同意，請停止使用。涉及選擇性分析的同意另行處理。",
-        "{{operator}} provides {{scope}} through {{name}} at {{url}}. Read these terms before using the service. If you disagree, please stop using it. Consent to optional analytics is handled separately."
+        "「{{name}}」由 {{operator}} 以 {{brand}} 品牌營運，透過 {{url}} 提供{{scope}}。請在使用前閱讀本條款。如不同意，請停止使用。涉及選擇性分析的同意另行處理。",
+        "{{name}} is operated by {{operator}} under the {{brand}} brand and provides {{scope}} at {{url}}. Read these terms before using the service. If you disagree, please stop using it. Consent to optional analytics is handled separately."
       ]
     ]
   },

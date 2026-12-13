@@ -50,6 +50,26 @@ test('fingerprint covers translations and service-specific copy',()=>{
   const s=sites[0]
   assert.notEqual(digest(current(s)),digest(current({...s,limits:['其他','Something else']})))
 })
+test('brand and operator appear separately in both languages without activating draft terms',()=>{
+  for(const page of pages()){
+    assert.ok(page.body.includes('© '+config.date.slice(0,4)+' '+config.brand+'. All rights reserved.'))
+  }
+  const site={...sites[0],releases:[]}
+  for(const i of [0,1] as const){
+    for(const kind of ['privacy','terms'] as const){
+      for(const review of [false,true]){
+        const intro=sections(site,kind,i,review)[0].body[0]
+        if(config.operator){
+          assert.ok(intro.includes(config.operator[i]))
+          assert.ok(intro.includes(config.brand))
+        }
+      }
+    }
+    const guide=sections(site,'terms',i)
+    assert.deepEqual(guide.map(s=>s.id),['intro','limits','termsGuide'])
+    assert.doesNotMatch(JSON.stringify(guide),/如不同意|If you disagree/)
+  }
+})
 test('analytics can be switched off without exposing the GA section',()=>{
   const s=validate({...sites[0],ga:'off'})
   assert.ok(!sections(s,'privacy',0).some(c=>c.id==='analytics'))

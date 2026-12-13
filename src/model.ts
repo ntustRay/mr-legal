@@ -14,7 +14,7 @@ const version = z.string().regex(/^\d+\.\d+\.\d+$/)
 const entry = z.object({version,date,summary:pair})
 const section = z.object({title:pair,body:z.array(pair).min(1)})
 export const config = z.strictObject({
-  editor:text, operator:pair.nullable(), email:z.email(), release:version,date,
+  editor:text, brand:text, operator:pair.nullable(), email:z.email(), release:version,date,
   modules:z.record(text,pair), links:z.array(z.tuple([pair,z.url({protocol:/^https$/})])),
   history:z.array(entry).min(1)
 }).parse(settings)
@@ -72,16 +72,18 @@ export function sections(s:Site,k:Doc,i:Lang,review=false) {
   const src=k==='privacy'?policy:rules
   const keys=k==='privacy'?
     ['intro','features','host',...(s.ga==='off'?[]:['analytics','choice']),...(formal?['retention']:['info']),'rights',...(formal?['changes']:[])]:
-    formal?['intro','limits','safety','licence','availability','updates']:['limits','termsGuide']
+    formal?['intro','limits','safety','licence','availability','updates']:['intro','limits','termsGuide']
   const operator=config.operator?.[i]??(i===0?'（營運者待確認）':'(operator pending verification)')
-  const fields:Record<string,string>={operator, name:s.name[i], scope:s.scope[i],
+  const fields:Record<string,string>={operator, brand:config.brand, name:s.name[i], scope:s.scope[i],
     url:s.urls.join(' · '), analytics:s.measurement[i], features:s.features[i],host:s.host,
     limits:s.limits[i],contact:config.email}
   for(const [key,value] of Object.entries(s.retention)){
     fields[key]=value?.[i]??pending[key as keyof typeof pending][i]
   }
   return keys.map(id=>{
-    const item=id==='intro'&&!formal&&!config.operator ? shared.service : src[id]??shared[id]
+    const item=id==='intro'&&!formal
+      ? (config.operator ? policy.intro : shared.service)
+      : src[id]??shared[id]
     if(!item)throw Error('Missing section '+id)
     const body=item.body.map(row=>row[i].replace(/\{\{(\w+)\}\}/g,(_,key)=>{
       if(!fields[key]) throw Error('Missing value '+key)
