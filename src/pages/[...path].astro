@@ -1,0 +1,29 @@
+---
+import { pages, base, type Page } from '../view'
+import '../style.css'
+export function getStaticPaths() {
+  return pages().map(page => ({params:{path:page.path.replace(/\/$/,'') || undefined},props:{page}}))
+}
+interface Props { page: Page }
+const {page} = Astro.props
+const alternate = page.lang==='en'?'zh-TW':'en'
+---
+<!doctype html>
+<html lang={page.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{page.title}</title>
+    <link rel="icon" href={base+'favicon.svg'} />
+    <link rel="canonical" href={new URL(base+page.path,Astro.site)} />
+    <link rel="alternate" hreflang={alternate} href={new URL(base+page.alternate,Astro.site)} />
+    <script is:inline>
+      try { document.documentElement.dataset.theme=localStorage.getItem('mr-legal:theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') } catch {}
+    </script>
+  </head>
+  <body>
+    <Fragment set:html={page.body} />
+    <script is:inline src={base+'controls.js'} defer></script>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "slug": "mr-financial-blog",
+  "name": [
+    "MR Financial",
+    "MR Financial"
+  ],
+  "urls": [
+    "https://ntustray.github.io/mr-financial-blog/"
+  ],
+  "scope": [
+    "理財與生活文章、留言",
+    "articles about money and everyday life, and comments"
+  ],
+  "modules": [
+    "comments",
+    "local",
+    "finance"
+  ],
+  "host": "GitHub Pages",
+  "providers": [
+    "giscus",
+    "GitHub"
+  ],
+  "ga": "configured",
+  "measurement": [
+    "符合標準網址的公開頁面。網站定期讀取 GA4 彙總數字，公開顯示瀏覽次數。Cookie 前綴為 mr_financial_blog。",
+    "Public pages matching their canonical URLs. We periodically display aggregate GA4 view counts. The cookie prefix is mr_financial_blog."
+  ],
+  "features": [
+    "閱讀不需帳號。捲動至留言區附近或自行載入留言時，giscus 與 GitHub 可能收到頁面網址、IP 與瀏覽器資訊。發言需授權 GitHub，留言與公開個人檔案會顯示在兩站共用的 ntustRay/mr-blog Discussions。giscus 可在 localStorage 保存登入狀態。你可在 GitHub 管理或刪除自己的留言。",
+    "Reading requires no account. Near the comments section or when you load it, giscus and GitHub may receive the page URL, IP address and browser details. Posting requires GitHub authorisation. Comments and public profiles appear in ntustRay/mr-blog Discussions, shared by both blogs. giscus may save a login session in localStorage. Manage or delete your comments on GitHub."
+  ],
+  "limits": [
+    "文章分享個人經驗與一般資訊，不提供個人化投資建議，也不保證收益。請核對資料日期與原始來源。請勿在公開留言貼出帳戶或交易明細。",
+    "Articles share experience and general information. They do not provide personalised investment advice or guarantee returns. Check dates and primary sources. Do not post account or transaction details in comments."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

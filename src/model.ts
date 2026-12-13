@@ -1,0 +1,92 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { z } from 'zod'
+import settings from './content/settings.json'
+import privacy from './content/privacy.json'
+import terms from './content/terms.json'
+import guide from './content/guide.json'
+
+const text = z.string().trim().min(1)
+const pair = z.tuple([text, text]).refine(([zh,en]) =>
+  !/[\u4e00-\u9fff]/u.test(en) && ![zh,en].some(s => /\[[^\]]*\]|\b(?:TODO|TBD)\b|�/.test(s)),
+  'Check both translations and remove template markers')
+const date = z.iso.date()
+const version = z.string().regex(/^\d+\.\d+\.\d+$/)
+const entry = z.object({version,date,summary:pair})
+const section = z.object({title:pair,body:z.array(pair).min(1)})
+export const config = z.strictObject({
+  editor:text, operator:pair.nullable(), email:z.email(), release:version,date,
+  modules:z.record(text,pair), links:z.array(z.tuple([pair,z.url({protocol:/^https$/})])),
+  history:z.array(entry).min(1)
+}).parse(settings)
+const parseSections = (source:unknown) => z.record(text,section).parse(source)
+const policy = parseSections(privacy)
+const rules = parseSections(terms)
+const shared = parseSections(guide)
+const timing = pair.nullable()
+const siteSchema=z.strictObject({
+  slug:z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  name:pair, urls:z.array(z.url({protocol:/^https$/})).min(1), scope:pair,
+  modules:z.array(text.refine(k=>Object.hasOwn(config.modules,k))).min(1),
+  host:text, providers:z.array(text), ga:z.enum(['configured','conditional','off']),
+  measurement:pair, features:pair, limits:pair,
+  retention:z.strictObject({region:timing,logs:timing,ga:timing,other:timing,basis:timing}),
+  releases:z.array(entry.extend({digest:z.string().regex(/^[a-f0-9]{64}$/)}))
+})
+export type Site=z.infer<typeof siteSchema>
+export type Lang=0|1
+export type Doc='privacy'|'terms'
+export const languages=['zh-TW','en']
+export const translate=(i:Lang)=>(zh:string,en:string)=>i===0?zh:en
+export const title=(s:Site,k:Doc,i:Lang,review=false)=>{
+  const t=translate(i)
+  if (s.releases.length||review) return k==='privacy'?t('隱私權政策','Privacy Policy'):t('使用條款','Terms of Use')
+  return k==='privacy'?t('資料使用說明','Data use'):t('使用須知','Usage guide')
+}
+export function validate(raw:unknown){
+  const site=siteSchema.parse(raw)
+  if(new Set(site.modules).size!==site.modules.length) throw Error('Duplicate module')
+  if(site.releases.length){
+    if(!config.operator||Object.values(site.retention).some(v=>!v)) throw Error('Incomplete operator or retention fields')
+    if(site.ga==='conditional') throw Error('Confirm whether GA is active')
+    for(const [i,r] of site.releases.entries()){
+      if(r.date>new Date().toISOString().slice(0,10)||site.releases.slice(0,i).some(other=>other.date<r.date||other.version===r.version))
+        throw Error('Invalid release timeline')
+    }
+  }
+  return site
+}
+const dir='src/projects/'
+export const sites = readdirSync(dir).filter(f=>f.endsWith('.json')).sort().map(file=>{
+  const site=validate(JSON.parse(readFileSync(dir+file,'utf8')))
+  if(file!==site.slug+'.json') throw Error('Filename must match slug')
+  return site
+})
+if(!sites.length) throw Error('Empty directory')
+const pending={
+  region:['待確認處理地區','pending locations'],logs:['待確認服務紀錄期限','pending log retention'],
+  ga:['待確認分析資料期限','pending analytics retention'],other:['待確認其他期限','pending other retention'],
+  basis:['待確認依據與跨境措施','pending processing grounds and transfer safeguards']
+}
+export function sections(s:Site,k:Doc,i:Lang,review=false) {
+  const formal=review||s.releases.length>0
+  const src=k==='privacy'?policy:rules
+  const keys=k==='privacy'?
+    ['intro','features','host',...(s.ga==='off'?[]:['analytics','choice']),...(formal?['retention']:['info']),'rights',...(formal?['changes']:[])]:
+    formal?['intro','limits','safety','licence','availability','updates']:['limits','termsGuide']
+  const fields:Record<string,string>={operator:config.operator?.[i]??config.editor, name:s.name[i], scope:s.scope[i],
+    url:s.urls.join(' · '), analytics:s.measurement[i], features:s.features[i],host:s.host,
+    limits:s.limits[i],contact:config.email}
+  for(const [key,value] of Object.entries(s.retention)){
+    fields[key]=value?.[i]??pending[key as keyof typeof pending][i]
+  }
+  return keys.map(id=>{
+    const item=src[id]??shared[id]
+    if(!item)throw Error('Missing section '+id)
+    const body=item.body.map(row=>row[i].replace(/\{\{(\w+)\}\}/g,(_,key)=>{
+      if(!fields[key]) throw Error('Missing value '+key)
+      return fields[key]
+    }))
+    if(body.some(line=>/\{\{|\}\}/.test(line))) throw Error('Unresolved variable')
+    return {id,label:item.title[i],body}
+  })
+}

@@ -1,0 +1,90 @@
+{
+  "editor": "MingRay",
+  "email": "ntustray.opensource@gmail.com",
+  "operator": null,
+  "release": "1.0.0",
+  "date": "2026-12-13",
+  "modules": {
+    "comments": [
+      "公開留言",
+      "Comments"
+    ],
+    "local": [
+      "本機儲存",
+      "Local storage"
+    ],
+    "finance": [
+      "財經資訊",
+      "Finance"
+    ],
+    "files": [
+      "檔案處理",
+      "Files"
+    ],
+    "microphone": [
+      "錄音",
+      "Microphone"
+    ],
+    "camera": [
+      "相機",
+      "Camera"
+    ],
+    "location": [
+      "定位",
+      "Location"
+    ],
+    "auth": [
+      "會員帳號",
+      "Accounts"
+    ],
+    "cloud": [
+      "雲端儲存",
+      "Cloud storage"
+    ],
+    "sharing": [
+      "連結分享",
+      "Sharing"
+    ],
+    "oauth": [
+      "專案授權",
+      "Repository access"
+    ],
+    "demo": [
+      "元件示範",
+      "Demo"
+    ]
+  },
+  "links": [
+    [
+      [
+        "Google 如何使用資料",
+        "How Google uses data"
+      ],
+      "https://policies.google.com/technologies/partner-sites"
+    ],
+    [
+      [
+        "GA4 Cookie 說明",
+        "GA4 cookies"
+      ],
+      "https://support.google.com/analytics/answer/11397207"
+    ],
+    [
+      [
+        "Google Analytics 停用工具",
+        "Analytics opt-out"
+      ],
+      "https://tools.google.com/dlpage/gaoptout"
+    ]
+  ],
+  "history": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-13",
+      "summary": [
+        "建立雙語服務目錄、資料用途說明與使用須知。",
+        "Added a bilingual service directory, data use summaries and usage guides."
+      ]
+    }
+  ]
+}

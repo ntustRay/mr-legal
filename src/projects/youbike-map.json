@@ -1,0 +1,44 @@
+{
+  "slug": "youbike-map",
+  "name": [
+    "台北 YouBike 地圖",
+    "Taipei YouBike Map"
+  ],
+  "urls": [
+    "https://youbike-map-ixxc.vercel.app/",
+    "https://youbike-map-ruddy.vercel.app/"
+  ],
+  "scope": [
+    "站點地圖、可借還數量與附近站點查詢",
+    "station maps, availability and nearby stations"
+  ],
+  "modules": [
+    "location"
+  ],
+  "host": "Vercel",
+  "providers": [
+    "OpenStreetMap",
+    "Leaflet"
+  ],
+  "ga": "configured",
+  "measurement": [
+    "兩個網域的地圖首頁與關於頁。",
+    "The map homepage and About page on both domains."
+  ],
+  "features": [
+    "使用附近站點時，瀏覽器會請求位置權限以計算距離。拒絕後仍能手動搜尋。可在瀏覽器撤銷權限。載入圖磚、地圖程式與站點資料時，OpenStreetMap 圖磚服務、CDN 及資料提供者可能收到 IP、請求時間與要求的資源。圖磚範圍可能透露正在查看的區域。",
+    "Nearby search requests location permission to calculate distance. You can search manually if you decline and revoke permission in browser settings. OpenStreetMap tile services, a CDN and data providers may receive your IP address, request time and requested resources. Tile requests can reveal the area in view."
+  ],
+  "limits": [
+    "本站為獨立地圖。臺北市政府站點資料可能延遲，實際借還以現場為準。直線距離不代表步行路線。地圖資料來自 OpenStreetMap 貢獻者，使用時請保留來源標示。",
+    "This independent map uses Taipei City data that may lag behind actual availability. Check the station on arrival. Straight-line distance is not a walking route. Retain attribution to OpenStreetMap contributors when using map data."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

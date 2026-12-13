@@ -1,0 +1,44 @@
+{
+  "slug": "mr-blog",
+  "name": [
+    "MR Coding",
+    "MR Coding"
+  ],
+  "urls": [
+    "https://ntustray.github.io/mr-blog/"
+  ],
+  "scope": [
+    "技術文章、程式範例與留言",
+    "technical articles, code examples and comments"
+  ],
+  "modules": [
+    "comments",
+    "local"
+  ],
+  "host": "GitHub Pages",
+  "providers": [
+    "giscus",
+    "GitHub"
+  ],
+  "ga": "configured",
+  "measurement": [
+    "符合標準網址的公開頁面。網站定期讀取 GA4 彙總數字，公開顯示瀏覽次數。Cookie 前綴為 mr_blog。",
+    "Public pages matching their canonical URLs. We periodically display aggregate GA4 view counts. The cookie prefix is mr_blog."
+  ],
+  "features": [
+    "閱讀不需帳號。捲動至留言區附近或自行載入留言時，giscus 與 GitHub 可能收到頁面網址、IP 與瀏覽器資訊。發言需授權 GitHub，留言與公開個人檔案會顯示在兩站共用的 ntustRay/mr-blog Discussions。giscus 可在 localStorage 保存登入狀態。你可在 GitHub 管理或刪除自己的留言。",
+    "Reading requires no account. Near the comments section or when you load it, giscus and GitHub may receive the page URL, IP address and browser details. Posting requires GitHub authorisation. Comments and public profiles appear in ntustRay/mr-blog Discussions, shared by both blogs. giscus may save a login session in localStorage. Manage or delete your comments on GitHub."
+  ],
+  "limits": [
+    "文章與程式碼可能隨版本變動。在你自己的測試環境確認結果，並遵守範例所屬專案的授權。請勿在公開留言貼入金鑰、公司資料或他人個資。",
+    "Articles and code can become outdated. Test examples in your own environment and follow the relevant project licence. Keep keys, company information and personal data out of public comments."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

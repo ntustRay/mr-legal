@@ -1,0 +1,42 @@
+{
+  "slug": "mr-toolbox",
+  "name": [
+    "MR 的工具百科",
+    "MR Toolbox"
+  ],
+  "urls": [
+    "https://mr-toolbox-two.vercel.app/"
+  ],
+  "scope": [
+    "文字、試算、影音與檔案轉換工具",
+    "text, calculation, media and conversion tools"
+  ],
+  "modules": [
+    "files",
+    "microphone",
+    "finance"
+  ],
+  "host": "Vercel",
+  "providers": [],
+  "ga": "conditional",
+  "measurement": [
+    "只有正式首頁在設定有效 ID 後才會載入 GA4。各工具頁不載入此追蹤程式。",
+    "Only the production homepage loads GA4 when a valid ID is configured. Individual tool pages omit this tracker."
+  ],
+  "features": [
+    "內建轉檔由瀏覽器處理。啟動 OCR 會下載語言模型。錄音、辨識與翻譯可能依賴裝置權限及瀏覽器供應商的服務。拒絕權限會限制相關功能。開啟外部工具後，請先查看對方的資料政策。",
+    "Built-in conversions run in your browser. Starting OCR downloads a language model. Recording, recognition and translation may rely on device permissions and browser vendor services. Denying access limits those features. Review an external tool’s policy before using it."
+  ],
+  "limits": [
+    "請保留原始檔並檢查轉檔結果。試算依你輸入的假設計算，不能預測實際收益。使用收音或錄影功能前，請取得必要授權。",
+    "Keep originals and check converted files. Calculations depend on your assumptions and cannot predict returns. Obtain any necessary permission before recording audio or video."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

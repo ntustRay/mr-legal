@@ -1,0 +1,44 @@
+{
+  "slug": "engineer-stock-web",
+  "name": [
+    "工程師選股網",
+    "Engineer Stock Screener"
+  ],
+  "urls": [
+    "https://engineer-stock-web.vercel.app/"
+  ],
+  "scope": [
+    "台股篩選、公司比較與選用的會員功能",
+    "Taiwan stock screening, comparisons and optional membership features"
+  ],
+  "modules": [
+    "auth",
+    "cloud",
+    "finance"
+  ],
+  "host": "Vercel",
+  "providers": [
+    "Supabase"
+  ],
+  "ga": "configured",
+  "measurement": [
+    "首頁、選股、比較、股票清單、資料來源及隱私說明頁。會員頁與驗證連結不在追蹤清單。",
+    "Home, screening, comparison, stock list, data sources and privacy pages. Account pages and verification links are outside the tracking list."
+  ],
+  "features": [
+    "會員服務啟用時，Supabase 處理 Email 登入驗證、顯示名稱、追蹤股票與偏好。登入 Cookie 用來維持工作階段。未登入無法同步個人清單。登入後可到 /account 修改名稱或刪除帳號，連同個人資料與追蹤清單一併刪除。",
+    "When membership is enabled, Supabase handles email authentication, display name, watched stocks and preferences. A session cookie keeps you signed in. Watchlist sync requires sign-in. Use /account to update your name or delete your account, profile and watchlist."
+  ],
+  "limits": [
+    "行情或財報可能延遲、缺漏或更正。篩選結果只供研究，不構成個別投資建議、交易指令或獲利保證。請核對交易所與公司公告。",
+    "Quotes and reports may be delayed, incomplete or revised. Screens are for research and do not constitute individual investment advice, trading instructions or a guarantee of returns. Check exchange and company disclosures."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

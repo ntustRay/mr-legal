@@ -1,0 +1,40 @@
+{
+  "slug": "react-datetime-range-picker",
+  "name": [
+    "日期時間選擇器 Demo",
+    "DateTime Range Picker Demo"
+  ],
+  "urls": [
+    "https://ntustray.github.io/react-datetime-range-picker/"
+  ],
+  "scope": [
+    "日期與時間區間元件的互動示範",
+    "an interactive date and time range picker demo"
+  ],
+  "modules": [
+    "demo"
+  ],
+  "host": "GitHub Pages",
+  "providers": [],
+  "ga": "configured",
+  "measurement": [
+    "僅限 GitHub Pages 示範首頁。此說明適用於示範站。",
+    "Only the GitHub Pages demo landing page. This notice covers the demo site."
+  ],
+  "features": [
+    "日期與時間輸入用於預覽元件行為。示範站的瀏覽量事件不帶入你選擇的日期。其他網站安裝此元件後如何處理資料，請參閱各該網站的政策。",
+    "Date and time inputs let you preview the component. The demo’s page-view event excludes selected dates. Consult each integrating website for its own data practices."
+  ],
+  "limits": [
+    "請自行測試時區、夏令時間與區間邊界。套件的重製、修改與散布依其授權文件辦理。",
+    "Test time zones, daylight saving and interval boundaries for your use case. The package licence governs reproduction, changes and redistribution."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

@@ -1,0 +1,42 @@
+{
+  "slug": "pixel-workbench",
+  "name": [
+    "Pixel Workbench",
+    "Pixel Workbench"
+  ],
+  "urls": [
+    "https://pixel-workbench-eta.vercel.app/"
+  ],
+  "scope": [
+    "圖片編輯、人臉遮蔽與格式轉換",
+    "image editing, face masking and format conversion"
+  ],
+  "modules": [
+    "files"
+  ],
+  "host": "Vercel",
+  "providers": [
+    "MediaPipe"
+  ],
+  "ga": "configured",
+  "measurement": [
+    "圖片工作台首頁的瀏覽。",
+    "Visits to the image workbench homepage."
+  ],
+  "features": [
+    "你選取或貼上的圖片由瀏覽器在裝置上處理，無須傳到本站的影像伺服器。載入 MediaPipe 模型或其他資源仍可能產生網路請求。匯出檔案由你保管，清除網站資料不會刪除下載檔。",
+    "Selected or pasted images are processed on your device without uploading them to an image server operated by us. Loading MediaPipe models or resources can still cause network requests. You control exported files. Clearing site data does not remove downloads."
+  ],
+  "limits": [
+    "人臉偵測可能漏掉側臉、小臉或遮擋的人臉。發布圖片前，請逐一確認人物、文字及背景中的敏感資訊已遮蔽。",
+    "Detection can miss small, obscured or turned faces. Before publishing, check each face, any text and the background for identifying information."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

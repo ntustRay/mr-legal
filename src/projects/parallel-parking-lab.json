@@ -1,0 +1,40 @@
+{
+  "slug": "parallel-parking-lab",
+  "name": [
+    "慢慢停",
+    "Parallel Parking Lab"
+  ],
+  "urls": [
+    "https://ntustray.github.io/parallel-parking-lab/"
+  ],
+  "scope": [
+    "低速駕駛與停車模擬練習",
+    "low-speed driving and parking simulation"
+  ],
+  "modules": [
+    "local"
+  ],
+  "host": "GitHub Pages",
+  "providers": [],
+  "ga": "configured",
+  "measurement": [
+    "只統計正式線上版入口。離線下載版未加入這段 GA4 程式。",
+    "Only the hosted simulator entry page. The offline download omits this GA4 code."
+  ],
+  "features": [
+    "成績與操作偏好保留在目前瀏覽器。清除對應網站資料會移除這些紀錄。本站的瀏覽量事件不包含練習操作或成績。",
+    "Scores and controls are saved in the current browser until you clear the relevant site data. Our page-view event excludes driving inputs and scores."
+  ],
+  "limits": [
+    "模擬車身尺寸、視野與轉向反應可能和真車不同。模擬成績無法證明實際駕駛能力。請勿在駕駛時操作本站。",
+    "Vehicle size, visibility and steering can differ from a real car. Scores do not certify driving ability. Do not operate this site while driving."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

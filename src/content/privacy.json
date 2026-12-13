@@ -1,0 +1,114 @@
+{
+  "intro": {
+    "title": [
+      "誰提供服務",
+      "Who runs this service"
+    ],
+    "body": [
+      [
+        "{{operator}} 經營「{{name}}」，提供{{scope}}。本政策適用於 {{url}}。",
+        "{{operator}} operates {{name}}, which provides {{scope}}. This policy covers {{url}}."
+      ]
+    ]
+  },
+  "features": {
+    "title": [
+      "使用功能時，資料去哪裡？",
+      "What happens when you use a feature?"
+    ],
+    "body": [
+      [
+        "{{features}}",
+        "{{features}}"
+      ]
+    ]
+  },
+  "host": {
+    "title": [
+      "網站連線與聯絡紀錄",
+      "Connections and correspondence"
+    ],
+    "body": [
+      [
+        "為傳送網頁、排查錯誤及防止濫用，{{host}} 可能處理 IP、時間、請求路徑與瀏覽器資訊。缺少必要的連線資訊時，網頁可能無法載入。你寄信時，我們會使用寄件地址與信中內容來處理請求。",
+        "To deliver pages, diagnose errors and prevent abuse, {{host}} may process your IP address, request time, path and browser details. Pages may not load without essential connection data. If you email us, we use your address and message to handle your request."
+      ]
+    ]
+  },
+  "analytics": {
+    "title": [
+      "Google Analytics 4 與 Cookie",
+      "Google Analytics 4 and cookies"
+    ],
+    "body": [
+      [
+        "統計範圍｜{{analytics}}",
+        "Measurement scope · {{analytics}}"
+      ],
+      [
+        "網站設定 Google Analytics 4（GA4）來了解各頁面的使用情形。標籤載入時，Google 可能收到 IP、頁面網址與標題、來源資訊、裝置、瀏覽器、Cookie 識別碼及互動事件。網站的追蹤程式已關閉 Google Signals 與廣告個人化訊號。",
+        "The site is configured to use Google Analytics 4 (GA4) for page statistics. When the tag loads, Google may receive an IP address, page URL and title, referrer, device and browser details, cookie identifiers and interaction events. The tracking code disables Google Signals and ad personalisation signals."
+      ],
+      [
+        "GA4 常用 _ga 區分訪客、_ga_<container-id> 維持工作階段狀態。預設期限均為兩年，實際名稱和期限依本站設定、瀏覽器及後續造訪而異。Cookie 期限與 Google 保存事件的時間不同。",
+        "GA4 commonly uses _ga to distinguish visitors and _ga_<container-id> for session state. Both default to two years. Names and lifetimes vary with configuration, browser behaviour and return visits. Cookie expiry is separate from Google’s event retention."
+      ]
+    ]
+  },
+  "choice": {
+    "title": [
+      "如何控制追蹤",
+      "Your tracking choices"
+    ],
+    "body": [
+      [
+        "頁面統計程式會略過帶有查詢參數或片段的網址，也會在偵測到 Do Not Track（1）或 Global Privacy Control 時略過統計。你可以管理或清除瀏覽器 Cookie，也可使用 Google 提供的 Analytics 停用工具。只封鎖 Cookie 仍可能產生網路請求。清除網站資料可能會登出或移除本機設定。",
+        "The page-view code skips URLs with a query string or fragment and skips measurement when it detects Do Not Track (1) or Global Privacy Control. You can manage or clear cookies in your browser or use Google’s Analytics opt-out tool. Blocking cookies alone may still allow network requests. Clearing site data may sign you out or remove local settings."
+      ]
+    ]
+  },
+  "retention": {
+    "title": [
+      "處理地區、依據與保存期限",
+      "Locations, grounds and retention"
+    ],
+    "body": [
+      [
+        "本站與上述服務商以網路傳輸、受控儲存或彙總統計等方式處理資料，處理地區包括{{region}}。處理依據與跨境措施為{{basis}}。",
+        "We and the providers above process data through network transfers, controlled storage or aggregate reporting in {{region}}. The grounds and transfer arrangements are {{basis}}."
+      ],
+      [
+        "連線紀錄保留{{logs}}。GA4 設定為{{ga}}，彙總報表可有不同期限。其餘保存期限為{{other}}。目的消失或期限屆滿時，我們會依適用法律刪除或停止使用資料，依法須保存者除外。",
+        "Connection logs are kept for {{logs}}. GA4 uses {{ga}}. Aggregated reports can have a different lifetime. Other retention periods are {{other}}. When the purpose ends or the period expires, we delete or stop using data as applicable law requires, subject to mandatory retention."
+      ]
+    ]
+  },
+  "rights": {
+    "title": [
+      "查閱、更正或刪除資料",
+      "Access, correction and deletion"
+    ],
+    "body": [
+      [
+        "請寄至 {{contact}}，註明網站、請求事項與可協助查找的時間或帳號。你可依法查詢、閱覽、索取複製本、補充或更正資料，請求停止蒐集、處理或利用，或請求刪除。依同意處理時，你也可撤回同意。",
+        "Email {{contact}} with the site, your request and a relevant date or account identifier. As provided by law, you can ask to review or obtain a copy of your data, correct or supplement it, stop collection, processing or use, or request deletion. Where processing relies on consent, you may withdraw it."
+      ],
+      [
+        "我們會在必要範圍內核對身分，並回覆處理結果或限制。若缺少定位資料所需資訊，可能無法完成請求。請勿寄送密碼或權杖，也不要把個資貼在公開 Issue。",
+        "We verify identity as needed and explain the outcome or any limits. Without enough information to locate the data, we may be unable to complete your request. Do not send passwords or tokens or post personal data in public issues."
+      ]
+    ]
+  },
+  "changes": {
+    "title": [
+      "政策變更",
+      "Policy changes"
+    ],
+    "body": [
+      [
+        "本頁會標示更新日期。若用途或接收者有重大變更，我們會在變更前說明，並在依法需要時重新取得同意。",
+        "We date updates on this page. Before material changes to purposes or recipients, we will explain the changes and seek fresh consent where required."
+      ]
+    ]
+  }
+}

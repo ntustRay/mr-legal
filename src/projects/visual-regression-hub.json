@@ -1,0 +1,46 @@
+{
+  "slug": "visual-regression-hub",
+  "name": [
+    "Framecheck",
+    "Framecheck"
+  ],
+  "urls": [
+    "https://visual-regression-hub.vercel.app/"
+  ],
+  "scope": [
+    "截圖比對、專案儲存與分享",
+    "screenshot comparison, project storage and sharing"
+  ],
+  "modules": [
+    "auth",
+    "files",
+    "cloud",
+    "sharing"
+  ],
+  "host": "Vercel",
+  "providers": [
+    "Supabase",
+    "GitHub"
+  ],
+  "ga": "configured",
+  "measurement": [
+    "首頁、Demo 和架構說明頁。會員專案與分享網址不在追蹤清單。",
+    "Home, Demo and Source pages. Member projects and share links are outside the tracking list."
+  ],
+  "features": [
+    "Demo 選圖不會自動上傳。離開或重整頁面會清除未儲存的比對。使用 GitHub 登入後選擇儲存時，Supabase 會處理身分、專案、截圖與比對結果。建立分享連結後，持有連結者可在七天內查看，或直到你撤銷。撤銷無法收回他人已另存的副本。",
+    "Selecting files in Demo does not upload them automatically. Leaving or refreshing clears unsaved comparisons. If you sign in with GitHub and save a comparison, Supabase processes identity, project data, screenshots and results. Anyone with a share link may view it for seven days or until revoked. Revocation cannot retrieve copies already saved."
+  ],
+  "limits": [
+    "上傳前請遮蔽金鑰、客戶資料與內部網址。請僅分享你有權公開的畫面。比對結果受尺寸與閾值影響，發布前請人工複核。",
+    "Mask keys, client details and internal URLs before uploading. Only share screens you are authorised to disclose. Resolution and thresholds affect comparisons. Check results before release."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

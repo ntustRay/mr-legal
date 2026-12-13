@@ -1,0 +1,45 @@
+{
+  "slug": "github-kanban",
+  "name": [
+    "GitHub Kanban",
+    "GitHub Kanban"
+  ],
+  "urls": [
+    "https://github-kanban-ntustray.vercel.app/"
+  ],
+  "scope": [
+    "由 GitHub 授權同步專案並管理看板",
+    "syncing authorised GitHub repositories and managing boards"
+  ],
+  "modules": [
+    "auth",
+    "cloud",
+    "oauth"
+  ],
+  "host": "Vercel",
+  "providers": [
+    "Neon",
+    "GitHub"
+  ],
+  "ga": "conditional",
+  "measurement": [
+    "設定有效 ID 後，僅限未登入首頁及 Demo。登入後的工作區不掛載這個分析元件。",
+    "With a valid ID, only the signed-out homepage and Demo. The signed-in workspace omits this analytics component."
+  ],
+  "features": [
+    "Demo 不讀取真實專案。登入後，GitHub 依授權提供身分及可讀取的儲存庫資訊，可能涵蓋私有專案與文件。本站使用工作階段 Cookie，透過 Neon 儲存帳號、同步資訊、看板排序、備註和修改紀錄。可撤銷 Agent token，或到 GitHub 撤銷應用程式權限。停止授權不會自動刪除既有看板資料，請另行申請刪除。",
+    "Demo does not read your actual projects. GitHub supplies identity and permitted repository information, which may include private projects and files. We use a session cookie and store account details, sync data, board order, notes and change history in Neon. Revoke agent tokens in the app or revoke app permissions in GitHub. Revocation alone does not erase existing board data. Contact us to request deletion."
+  ],
+  "limits": [
+    "只可連結你有權授權的專案。請限制 Agent 權限並保管憑證，發現外洩時立即撤銷。具有寫入權限的 Agent 可修改看板內容。",
+    "Connect only projects you are authorised to share. Limit agent permissions, protect credentials and revoke leaked tokens promptly. Agents with write access can change your board."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

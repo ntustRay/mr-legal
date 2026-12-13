@@ -1,0 +1,82 @@
+{
+  "intro": {
+    "title": [
+      "服務範圍",
+      "Scope"
+    ],
+    "body": [
+      [
+        "{{operator}} 透過 {{url}} 提供「{{name}}」的{{scope}}。請在使用前閱讀本條款。如不同意，請停止使用。涉及選擇性分析的同意另行處理。",
+        "{{operator}} provides {{scope}} through {{name}} at {{url}}. Read these terms before using the service. If you disagree, please stop using it. Consent to optional analytics is handled separately."
+      ]
+    ]
+  },
+  "limits": {
+    "title": [
+      "使用前請留意",
+      "Before you rely on the service"
+    ],
+    "body": [
+      [
+        "{{limits}}",
+        "{{limits}}"
+      ]
+    ]
+  },
+  "safety": {
+    "title": [
+      "合理使用與帳號安全",
+      "Acceptable use and account security"
+    ],
+    "body": [
+      [
+        "請遵守適用法律及他人權利。不得冒用身分、未經授權存取資料、散布惡意內容或妨礙服務。若使用帳號或分享功能，請妥善保管登入資訊與連結，發現異常請通知我們。",
+        "Respect applicable laws and the rights of others. Do not impersonate others, access data without authorisation, distribute harmful content or disrupt the service. If using an account or sharing feature, protect your credentials and links and report suspicious activity."
+      ]
+    ]
+  },
+  "licence": {
+    "title": [
+      "你的內容與本站授權",
+      "Your content and our materials"
+    ],
+    "body": [
+      [
+        "你保有原有權利，並應確保有權使用輸入及分享的內容。若你選擇上傳、發布或分享，只在提供所選功能所需的範圍內，允許我們處理、儲存或展示該內容。分享前請移除敏感資訊。",
+        "You retain your existing rights and must have permission to use and share your input. If you upload, publish or share material, you allow us to process, store or display it only as needed for that feature. Remove sensitive information before sharing."
+      ],
+      [
+        "網站文章、設計與程式碼由各權利人持有。開源元件、資料集與另行標示授權的素材依各自授權使用。外部服務另有自己的條款與資料政策。",
+        "Articles, designs and code belong to their respective rights holders. Open-source components, datasets and separately licensed materials follow their own licences. External services have their own terms and privacy practices."
+      ]
+    ]
+  },
+  "availability": {
+    "title": [
+      "服務變更、中止與責任",
+      "Changes, suspension and liability"
+    ],
+    "body": [
+      [
+        "維護、資料來源中斷或錯誤可能影響結果與可用性。請自行備份重要資料。為處理濫用或安全風險，我們可在必要範圍內限制相關功能，並在可行時說明原因。你可來信要求複查。",
+        "Maintenance, unavailable sources or errors can affect results and availability. Keep backups of important data. To address abuse or security risks, we may restrict affected features as necessary and explain why when feasible. You may request a review by email."
+      ],
+      [
+        "雙方責任依適用法律認定。本條款不排除依法不得免除的責任，也不限制消費者或使用者依法享有的強制保障。",
+        "Applicable law determines liability. These terms do not exclude liability that cannot lawfully be excluded or limit mandatory consumer or user protections."
+      ]
+    ]
+  },
+  "updates": {
+    "title": [
+      "更新與聯絡",
+      "Updates and contact"
+    ],
+    "body": [
+      [
+        "重大變更將於生效前公告並標明日期，依法需要時另行徵求同意。條款疑問、申訴、著作權通知或中英文字義差異，請寄至 {{contact}}，附上相關網址及問題說明。",
+        "We will announce material changes before they take effect, indicate the date and obtain agreement where required. For questions, complaints, copyright notices or differences between translations, email {{contact}} with the relevant URL and details."
+      ]
+    ]
+  }
+}

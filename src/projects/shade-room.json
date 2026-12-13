@@ -1,0 +1,44 @@
+{
+  "slug": "shade-room",
+  "name": [
+    "Shade Lab",
+    "Shade Lab"
+  ],
+  "urls": [
+    "https://shade-room.vercel.app/"
+  ],
+  "scope": [
+    "照片與相機即時試妝",
+    "virtual makeup on photos and live camera images"
+  ],
+  "modules": [
+    "camera",
+    "files",
+    "local"
+  ],
+  "host": "Vercel",
+  "providers": [
+    "MediaPipe"
+  ],
+  "ga": "configured",
+  "measurement": [
+    "試妝首頁的瀏覽。",
+    "Visits to the makeup homepage."
+  ],
+  "features": [
+    "相機需經瀏覽器授權。照片、影格與臉部定位點在裝置上用於合成妝效，本站不會為了試妝上傳照片。離開相機模式即停止串流。拒絕相機仍可選照片。收藏與妝容設定存在本機，可在站內刪除或清除網站資料。",
+    "Camera access requires browser permission. Photos, frames and facial landmarks are processed on your device for makeup rendering. The site does not upload photos for this purpose. Leaving camera mode stops streaming. You can use photos without camera access. Delete saved looks and favourites in the app or clear site data."
+  ],
+  "limits": [
+    "請只使用已獲授權的影像。光線、設備和臉部定位會影響色彩與位置，畫面僅供預覽。分享前請確認當事人同意。",
+    "Use authorised images only. Lighting, hardware and landmark detection affect colour and placement. The result is a preview. Obtain permission before sharing."
+  ],
+  "retention": {
+    "region": null,
+    "logs": null,
+    "ga": null,
+    "other": null,
+    "basis": null
+  },
+  "releases": []
+}

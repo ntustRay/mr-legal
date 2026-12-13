@@ -1,0 +1,26 @@
+{
+  "termsGuide": {
+    "title": [
+      "使用與分享",
+      "Using and sharing material"
+    ],
+    "body": [
+      [
+        "請確認你有權使用輸入的內容。分享或上傳前，請檢查是否包含個人資料或機密資訊。開源程式、資料與素材依各自授權使用。",
+        "Check that you have permission to use your input. Review it for personal or confidential information before uploading or sharing. Code, datasets and assets retain their respective licences."
+      ]
+    ]
+  },
+  "info": {
+    "title": [
+      "關於這份說明",
+      "About this guide"
+    ],
+    "body": [
+      [
+        "這份摘要介紹網站的功能與資料流向。若要查詢資料保存、處理地區或申請刪除，請來信註明服務名稱。",
+        "This summary describes features and how data moves through the service. For retention, processing locations or deletion requests, email us with the service name."
+      ]
+    ]
+  }
+}
