@@ -86,7 +86,7 @@ try {
   assert.equal(await page.locator('section a').first().getAttribute('href'),'https://ntustray.github.io/mr-legal/mr-blog/zh-TW/privacy/')
   await click(page, '自訂')
   await page.keyboard.press('Escape')
-  await click(page, '全部拒絕')
+  await click(page, '拒絕分析')
   await page.reload()
   await button(page, 'Cookie 設定').waitFor()
   assert.deepEqual(network, [])
@@ -113,11 +113,11 @@ try {
   await checkFit(sibling)
   assert.equal(await sibling.locator('section a').last().getAttribute('href'),'https://ntustray.github.io/mr-legal/mr-financial-blog/en/terms/')
   assert.equal(await sibling.locator('section').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(29, 32, 37)')
-  await click(sibling, 'Reject all')
+  await click(sibling, 'Decline analytics')
   await sibling.close()
   await page.evaluate(() => localStorage.setItem('mr-consent:mr-blog','{bad'))
   await page.reload()
-  await click(page, '全部接受')
+  await click(page, '同意分析')
   await page.waitForFunction(() => document.cookie.includes('mr_blog_ga=1'))
   await page.waitForFunction(() => performance.getEntriesByType('resource').some(e=>e.name.includes('/g/collect')))
   await page.close()
@@ -139,7 +139,7 @@ try {
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked') } })
     Object.defineProperty(document, 'cookie', { get() { throw new DOMException('denied', 'SecurityError') } })
   })
-  await click(denied,'全部接受')
+  await click(denied,'同意分析')
   await button(denied, '設定未儲存，分析已停用').waitFor()
   await denied.close()
   assert.equal(network.length,before)
@@ -156,11 +156,11 @@ try {
   reactMode = false
   revision = '2'
   const updated = await opened()
-  await button(updated, '全部接受').waitFor()
+  await button(updated, '同意分析').waitFor()
   assert.equal(network.length,before+2)
   delayTag = true
   const requested = updated.waitForRequest('**/gtag/js*')
-  await click(updated,'全部接受')
+  await click(updated,'同意分析')
   await requested
   await click(updated,'Cookie 設定')
   await updated.getByRole('checkbox',{name:/Google/}).uncheck()
@@ -169,6 +169,27 @@ try {
   release()
   await updated.waitForLoadState('networkidle')
   assert.equal(network.length,before+3)
+  const launcher = await opened()
+  await launcher.evaluate(() => {
+    window.handle.destroy()
+    // Isolate this adapter from the first mount's explicit GA opt-out.
+    delete window['ga-disable-G-TEST1']
+    localStorage.removeItem('mr-consent:mr-blog')
+    document.cookie = 'mr_blog_ga=old;path=/'
+    document.cookie = 'mr_blog_ga_TEST1=old;path=/'
+    window.handle = MRConsent.mountSite('mr-blog','G-TEST1',signal => {
+      window.started = true
+      signal.onabort = () => { window.started = false }
+    })
+  })
+  assert.equal(await launcher.evaluate(() => Boolean(window.started)),false)
+  await click(launcher,'同意分析')
+  await launcher.waitForFunction(() => window.started === true)
+  await launcher.evaluate(() => window.handle.revoke())
+  await off(launcher)
+  assert.equal(await launcher.evaluate(() => window.started),false)
+  assert.ok(!(await launcher.evaluate(() => document.cookie)).includes('mr_blog_ga'))
+  await launcher.close()
   assert.deepEqual(errors,[])
   console.log('PASS revision change, revoke during tag load, no uncaught exceptions')
 } finally {

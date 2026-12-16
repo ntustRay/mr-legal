@@ -2,7 +2,7 @@
 
 [繁體中文](https://github.com/ntustRay/mr-legal/blob/main/packages/consent/README.zh-TW.md)
 
-Ask visitors before loading Google Analytics 4. The banner offers **Accept all**, **Reject all**, and **Customize**. Visitors can reopen Cookie settings at any time to withdraw consent.
+Ask visitors before loading Google Analytics 4. The banner offers **Allow analytics**, **Decline analytics**, and **Customize**. Visitors can reopen Cookie settings at any time to withdraw consent.
 
 Built for MR Studio sites using React, Next.js, Astro, or vanilla JavaScript. Each site stores its own choice and links to its own [MR Legal Center](https://ntustray.github.io/mr-legal/en/) pages.
 
@@ -81,6 +81,10 @@ Copy `dist/consent.global.js` from the installed package to your site’s static
   })
 </script>
 ```
+
+## Sites with an existing analytics adapter
+
+For MR Studio sites that already filter routes and handle page views, call `mountSite(site, measurementId, start)` once after the body is ready. Load the analytics script inside `start(signal)`. Stop your route listeners on abort. The adapter reads the document language, links the terms summary and privacy notice, and disables the stream on withdrawal. Existing site code must still enforce its route and referrer checks.
 
 ## Preferences
 

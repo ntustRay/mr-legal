@@ -16,8 +16,8 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
   root.append(sheet)
   const settings = t('Cookie 設定', 'Cookie settings')
   const blurb = t(
-    '我們會在這台裝置記住你的選擇。只有你同意後，本站才會使用 Google Analytics 分析瀏覽情形。拒絕不影響使用，你可以隨時更改。',
-    'This device remembers your choice. We use Google Analytics to measure visits only with your permission. You can decline, use the site and change your mind anytime.'
+    '請先查看本站的使用條款摘要與隱私權說明。只有你同意後，我們才會使用 Google Analytics 統計瀏覽情形。拒絕不影響使用，隨時可在 Cookie 設定更改。',
+    'Review the terms summary and privacy notice. We use Google Analytics only with your permission. You can decline and still use the site. Change your choice anytime in Cookie settings.'
   )
   function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
     const node = document.createElement(tag)
@@ -33,7 +33,7 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
   function links() {
     const row = element('div')
     row.className = 'links'
-    for (const [route, label] of [['privacy', t('資料使用說明', 'Data use')], ['terms', t('使用須知', 'Usage guide')]]) {
+    for (const [route, label] of [['privacy', t('查看隱私權說明', 'View privacy notice')], ['terms', t('查看使用條款摘要', 'View terms summary')]]) {
       const a = element('a', label)
       a.href = base + route + '/'
       a.target = '_blank'
@@ -45,12 +45,12 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
   let accepted = false
   const banner = element('section')
   banner.setAttribute('aria-labelledby', 'prompt')
-  const title = element('h2', t('允許網站分析嗎？', 'Allow site analytics?'))
+  const title = element('h2', t('使用條款與隱私權', 'Terms and privacy'))
   title.id = 'prompt'
   const actions = element('div')
   actions.className = 'actions'
-  const reject = button(t('全部拒絕', 'Reject all'), () => choose('rejected'))
-  const accept = button(t('全部接受', 'Accept all'), () => choose('accepted'))
+  const reject = button(t('拒絕分析', 'Decline analytics'), () => choose('rejected'))
+  const accept = button(t('同意分析', 'Allow analytics'), () => choose('accepted'))
   const customize = button(t('自訂', 'Customize'), open)
   customize.className = 'subtle'
   actions.append(customize, reject, accept)

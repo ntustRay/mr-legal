@@ -115,3 +115,47 @@ export function mountConsent(options: ConsentOptions) {
     }
   }
 }
+
+/** Adapter for sites with their own URL filters, cookie paths and GA4 page views. */
+export function mountSite(site: string, measurementId: string, start: Analytics['start']) {
+  const id = z.string().check(z.regex(/^G-[A-Z0-9]+$/)).parse(measurementId)
+  const flag = 'ga-disable-' + id
+  const path = location.hostname === 'ntustray.github.io' ? '/' + site + '/' : '/'
+  const prefix = site === 'mr-blog' || site === 'mr-financial-blog' ? site.replaceAll('-', '_') : ''
+  const theme = document.documentElement.dataset.theme
+  const optedOut = Reflect.get(window, flag) === true
+  function disable() {
+    Reflect.set(window, flag, true)
+    for (const script of document.scripts) {
+      if (script.src === 'https://www.googletagmanager.com/gtag/js?id=' + id) script.remove()
+    }
+  }
+  return mountConsent({
+    site, version: '1',
+    locale: /^en($|-)/i.test(document.documentElement.lang) ? 'en' : 'zh-TW',
+    theme: theme === 'dark' || theme === 'light' ? theme : 'auto',
+    analytics: {
+      start(signal) {
+        if (optedOut) return
+        Reflect.set(window, flag, false)
+        signal.addEventListener('abort', disable, { once: true })
+        start(signal)
+      },
+      clear() {
+        disable()
+        try {
+          const cookies = document.cookie.split(';').map(pair => pair.trim().split('=')[0])
+          for (const suffix of ['_ga', '_ga_' + id.slice(2)]) {
+            const name = prefix + suffix
+            if (!cookies.includes(name)) continue
+            for (const domain of ['', '; Domain=' + location.hostname]) {
+              document.cookie = name + '=; Max-Age=0; Path=' + path + domain
+            }
+          }
+        } catch (error) {
+          if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error
+        }
+      }
+    }
+  })
+}
