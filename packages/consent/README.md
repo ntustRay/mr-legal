@@ -6,10 +6,14 @@ MR Studio 的網站分析選擇元件。支援繁中與英文、亮暗色、鍵�
 
 1. 移除原本的 GA、GTM、預先連線和框架自動注入的分析程式。這個套件只能控制透過它啟動的工作。外部留言、登入和嵌入內容要分開處理。
 2. 核對各站的公開路徑、正式網域、Cookie 設定和隱私說明。不要收集含個人資料的 URL 或標題。使用自動路由的 SPA 須關閉 GA 後台的自動歷史變更追蹤，按原站規則逐頁處理。
-3. 用正式的 slug、同意版本及串流 ID 代換範例。測試站與個人頁面預設不允許。未上架前可直接安裝 CI 的 tarball。
+3. 用正式的 slug、同意版本及串流 ID 代換範例。測試站與個人頁面預設不允許。
+
+## 安裝
+
+從 [npm](https://www.npmjs.com/package/@ntustray/consent) 安裝。只有使用 React 入口時才需要 React 18 以上版本。
 
 ```sh
-npm install ./ntustray-consent-0.1.0.tgz
+npm install @ntustray/consent
 ```
 
 ## ESM、Astro
@@ -94,11 +98,6 @@ npm test
 npm pack --ignore-scripts
 ```
 
-首次發布需由 scope 維護者在本目錄確認 npm 登入、發布通過測試的 tarball，並綁定 GitHub Actions。只要完成一次，不需要把 token 放入 GitHub。
+[consent.yml](https://github.com/ntustRay/mr-legal/actions/workflows/consent.yml) 已綁定 npm Trusted Publishing，無須將 npm token 存到 GitHub。
 
-```sh
-npm publish ./ntustray-consent-0.1.0.tgz --access public
-npm trust github @ntustray/consent --repo ntustRay/mr-legal --file consent.yml --allow-publish
-```
-
-之後 main 中套件或其 workflow 的變更會先測試、打包、執行離線安裝，再由獨立 job 使用 OIDC 發布下一個 patch 版。套件目錄版號是建置基準，實際發布版以 npm latest 為準。PR 僅驗證。手動執行 main 的工作流程也會發版。
+main 中套件或其 workflow 的變更會先測試、打包、執行離線安裝，再由獨立 job 使用 OIDC 發布下一個 patch 版。套件目錄版號是建置基準，實際發布版以 npm latest 為準。PR 僅驗證。手動執行 main 的工作流程也會發版。
