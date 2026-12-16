@@ -8,6 +8,10 @@ permissions:
   contents: read
 jobs:
   observe:
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [consent-smoke, audit]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -21,6 +25,4 @@ jobs:
         run: |
           npm install --prefix scripts --no-save --no-package-lock --ignore-scripts playwright@1.58.2
           scripts/node_modules/.bin/playwright install chromium --only-shell
-      - run: node scripts/consent-smoke.mjs
-      - if: always()
-        run: node scripts/audit.mjs
+      - run: node scripts/${{ matrix.script }}.mjs

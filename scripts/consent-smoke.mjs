@@ -62,8 +62,11 @@ async function check({site, url, i}) {
     await silent()
     stage = 'decline'
     await banner.getByRole('button',{name:/拒絕分析|Decline analytics/}).click()
+    stage = 'declined-settings'
     await settings.waitFor()
+    stage = 'declined-reload'
     await page.reload({waitUntil:'domcontentloaded',timeout:30000})
+    stage = 'reopen-settings'
     await settings.click()
     assert.equal(await toggle.isChecked(),false)
     await silent()
