@@ -1,6 +1,6 @@
 # @ntustray/consent
 
-[繁體中文](https://github.com/ntustRay/mr-legal/blob/main/packages/consent/README.zh-TW.md)
+[繁體中文](https://github.com/ntustRay/mr-legal/blob/main/packages/consent/docs/zh-TW.md)
 
 Ask visitors before loading Google Analytics 4. The banner offers **Allow analytics**, **Decline analytics**, and **Customize**. Visitors can reopen Cookie settings at any time to withdraw consent.
 

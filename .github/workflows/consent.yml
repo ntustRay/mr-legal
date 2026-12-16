@@ -27,7 +27,11 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm test
-      - run: npm pack --ignore-scripts
+      - name: Check the public npm README
+        run: |
+          npm pack --ignore-scripts
+          test "$(tar -tzf ./*.tgz | grep -Ei '^package/readme([.]|$)')" = 'package/README.md'
+          tar -xOzf ./*.tgz package/README.md | grep -F 'Ask visitors before loading Google Analytics 4.'
       - name: Install the packed module without React
         run: |
           temp=$(mktemp -d)
