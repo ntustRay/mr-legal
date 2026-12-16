@@ -54,7 +54,7 @@ async function observe(url,mode){
       indexed:(await indexedDB.databases()).length>0
     })).catch(()=>({unknown:true}))
     for(const [key,used] of Object.entries(storage))if(used)flags.add(key)
-    if(await page.getByRole('button',{name:/拒絕全部|全部拒絕|reject all|decline all/i}).count())flags.add('reject-button')
+    if(await page.getByRole('button',{name:/拒絕分析|拒絕全部|全部拒絕|reject all|decline all|decline analytics/i}).count())flags.add('reject-button')
     return {status:response?.status()??0,flags:[...flags,...events].sort()}
   }catch{
     return {status:0,flags:['unavailable']}
@@ -87,7 +87,7 @@ async function worker(){
       result[mode]=[status,...flags]
       if(status!==200){process.exitCode=1;break}
       if(flags.includes('unexpected-id'))process.exitCode=1
-      if(mode!=='plain'&&flags.some(f=>['tag','collect-blocked','ga-cookie'].includes(f)))process.exitCode=1
+      if(flags.some(f=>['tag','collect-blocked','ga-cookie'].includes(f)))process.exitCode=1
     }
     console.log('OBSERVATION',id,JSON.stringify(result))
   }
