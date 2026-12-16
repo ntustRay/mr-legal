@@ -96,10 +96,16 @@ export function sections(s:Site,k:Doc,i:Lang,review=false) {
     if(id==='host'&&s.host==='GitHub Pages'){
       body.unshift(translate(i)('GitHub Pages 會基於安全目的記錄訪客 IP 位址，即使你沒有登入 GitHub。','GitHub Pages logs visitor IP addresses for security, even if you are signed out of GitHub.'))
     }
-    if(id==='analytics'&&s.ga==='configured'&&s.gaCheckedOn&&s.retention.ga){
+    if(id==='analytics'&&s.ga==='configured'&&s.retention.ga){
       body.push(translate(i)(
-        `${s.gaCheckedOn} 實測時，一般瀏覽器開啟首頁後，尚未點選同意就已寫入 GA Cookie 並嘗試送出瀏覽事件。GA4 後台設定為${s.retention.ga[i]}。彙總報表的保存時間可能不同。`,
-        `On ${s.gaCheckedOn}, a fresh browser visiting the homepage set GA cookies and attempted a page view before any consent click. GA4 retention is set to ${s.retention.ga[i]}. Aggregate reports may have a different lifetime.`
+        `GA4 後台設定為${s.retention.ga[i]}。彙總報表的保存時間可能不同。`,
+        `GA4 retention is set to ${s.retention.ga[i]}. Aggregate reports may have a different lifetime.`
+      ))
+    }
+    if(id==='choice'&&s.ga==='configured'&&s.gaCheckedOn){
+      body.push(translate(i)(
+        `${s.gaCheckedOn} 首頁實測（UTC）顯示，選擇前、拒絕並重載後，以及撤回並重載後，都沒有請求 GA 標籤。同意後才出現標籤請求，測試時已攔截。`,
+        `Homepage check on ${s.gaCheckedOn} (UTC) — the browser requested the GA tag only after opt-in. No tag request occurred before a choice, after declining and reloading, or after withdrawing and reloading. The test intercepted the tag.`
       ))
     }
     if (id==='analytics'&&s.ga==='conditional') {

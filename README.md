@@ -28,10 +28,10 @@ bun run review
 
 ## 重跑正式站檢查
 
-1. 在 [Check public analytics behaviour](https://github.com/ntustRay/mr-legal/actions/workflows/audit.yml) 選擇 Run workflow。更新測試腳本或該工作流程也會觸發。測試只瀏覽公開頁面，不登入、不提交表單、不讀取訪客資料。
-2. 查看 observe 工作的 OBSERVATION 行。每個首頁都使用全新的 Chromium 環境分別測試一般、查詢參數、片段、DNT、GPC。其他指定路徑只測一般瀏覽。測試在 DOMContentLoaded 後觀察 4 秒，攔截 GA 收數和廣告請求。標記 local、session、indexed 僅表示此時有資料存在，沒有記錄內容。這無法涵蓋登入、互動、延遲載入或使用者撤回同意後的行為。
-3. 比對 tag、ga-cookie、page_view 和 stream 指紋（Measurement ID 的 SHA-256 前 12 位），確認頁面與目標串流一致。collect-blocked 表示測試攔截請求。CI 通過不等於 GA4 已收數。一般瀏覽也可能因同意設定而完全沒有事件。
-4. 在 GA4 管理介面核對資料串流、事件及使用者期限、新活動重設開關。只有首頁在尚未點選同意前已寫入 Cookie 且嘗試送出瀏覽事件，才可沿用本版「已實測」文案。修改追蹤、同意流程、網域或保存設定時先清除舊實測日期，重測後依觀察調整說明。不得將測試輸出當作合法依據或自動發布政策。
+1. 在 [Check public analytics behaviour](https://github.com/ntustRay/mr-legal/actions/workflows/audit.yml) 選擇 Run workflow。更新測試腳本或該工作流程也會觸發。測試使用隔離的瀏覽器操作公開頁面的同意面板，不登入、不讀取訪客資料。
+2. 查看 observe 工作的 OBSERVATION 行。每個首頁都使用全新的 Chromium 環境分別測試一般、查詢參數、片段、DNT、GPC。其他指定路徑只測一般瀏覽。測試在 DOMContentLoaded 後觀察 4 秒，攔截 GA 收數和廣告請求。標記 local、session、indexed 僅表示此時有資料存在，沒有記錄內容。這項檢查不涵蓋登入後頁面或較晚載入的程式，另由互動測試驗證同意與撤回。
+3. 查看 CONSENT PASS 行確認每個公開網址的條款與隱私連結、初次訪問、拒絕並重載、允許、撤回並重載。攔截 GA 腳本，不向 Google 傳送測試事件。OBSERVATION 必須沒有 tag、ga-cookie 或 collect-blocked。
+4. 在 GA4 管理介面核對資料串流、事件及使用者期限、新活動重設開關。只有所有列出的首頁網址都通過上述選擇測試，才可填入實測日期（UTC）。修改追蹤、同意流程、網域或保存設定時先清除舊實測日期，重測後依觀察調整說明。不得將測試輸出當作合法依據或自動發布政策。
 
 ## 摘要與生效文件
 

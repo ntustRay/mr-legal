@@ -29,7 +29,11 @@ test('dated observations require retention and cannot expose draft fields',()=>{
       const analytics=sections(s,'privacy',i).find(c=>c.id==='analytics')
       if(s.ga!=='configured'||!s.gaCheckedOn)continue
       assert.ok(s.retention.ga)
-      assert.ok(analytics?.body.some(line=>line.includes(s.gaCheckedOn??'')&&line.includes(s.retention.ga?.[i]??'')))
+      assert.ok(analytics?.body.some(line=>line.includes(s.retention.ga?.[i]??'')))
+      const choice=sections(s,'privacy',i).find(c=>c.id==='choice')
+      assert.ok(choice?.body.some(line=>line.includes(s.gaCheckedOn??'')))
+      assert.ok(choice?.body.some(line=>line.includes(i===0?'Cookie 設定':'Cookie settings')))
+      assert.doesNotMatch(analytics?.body.join(' ')??'',/before any consent click|尚未點選同意就已/)
       const unchecked=sections({...s,gaCheckedOn:null},'privacy',i)
       assert.ok(!unchecked.some(c=>c.body.some(line=>line.includes(s.gaCheckedOn??''))))
     }
