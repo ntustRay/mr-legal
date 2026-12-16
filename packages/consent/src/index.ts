@@ -1,0 +1,117 @@
+import * as z from 'zod/mini'
+import { createPanel } from './panel.js'
+export { ga4 } from './ga4.js'
+
+export type Decision = 'pending' | 'accepted' | 'rejected'
+export interface Analytics {
+  start(signal: AbortSignal): void
+  clear?(): void
+}
+export interface ConsentOptions {
+  site: string
+  version: string
+  locale?: 'zh-TW' | 'en'
+  theme?: 'auto' | 'light' | 'dark'
+  analytics: Analytics
+  nonce?: string
+}
+
+const slug = z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/))
+const revision = z.string().check(z.regex(/^[a-zA-Z0-9._-]{1,64}$/))
+const record = z.strictObject({
+  version: revision,
+  decision: z.enum(['accepted', 'rejected'])
+})
+
+export function mountConsent(options: ConsentOptions) {
+  const site = slug.parse(options.site)
+  const version = revision.parse(options.version)
+  const { analytics } = options
+  const key = 'mr-consent:' + site
+  if (document.querySelector('[data-mr-consent]')) throw new Error('Mount consent once per document')
+  const panel = createPanel(options, choose)
+  let decision: Decision = 'pending'
+  let session: AbortController | null = null
+  let disposed = false
+  let writeFailed = false
+
+  function privacySignal() {
+    return navigator.doNotTrack === '1' ||
+      ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl === true)
+  }
+
+  function read(): Decision {
+    try {
+      const raw = localStorage.getItem(key)
+      if (!raw) return 'pending'
+      const result = record.safeParse(JSON.parse(raw))
+      return result.success && result.data.version === version ? result.data.decision : 'pending'
+    } catch {
+      return 'pending'
+    }
+  }
+
+  function apply(next: Decision, failed = false) {
+    writeFailed = failed
+    const blocked = privacySignal()
+    decision = blocked ? 'rejected' : next
+    panel.render(decision, blocked, failed)
+    if (decision !== 'accepted') {
+      session?.abort()
+      session = null
+      analytics.clear?.()
+    } else if (!session) {
+      const controller = new AbortController()
+      session = controller
+      // React StrictMode can dispose an effect before this microtask runs.
+      queueMicrotask(() => {
+        if (!controller.signal.aborted && !privacySignal() && read() === 'accepted') {
+          analytics.start(controller.signal)
+        }
+      })
+    }
+  }
+
+  function choose(next: 'accepted' | 'rejected') {
+    if (disposed) return
+    if (privacySignal()) next = 'rejected'
+    try {
+      localStorage.setItem(key, JSON.stringify({ version, decision: next }))
+    } catch {
+      // A quota error can prevent overwriting a previous grant.
+      try {
+        localStorage.removeItem(key)
+      } catch {
+        // Access denied. Do not rely on the stored value for this document.
+      }
+      apply('rejected', true)
+      return
+    }
+    apply(next)
+  }
+
+  function sync() {
+    if (writeFailed) return
+    const next = read()
+    if ((privacySignal() ? 'rejected' : next) !== decision) apply(next)
+  }
+  function storage(event: StorageEvent) {
+    if (event.key === key || event.key === null) sync()
+  }
+  window.addEventListener('storage', storage)
+  window.addEventListener('pageshow', sync)
+  apply(read())
+  return {
+    getDecision: () => decision,
+    open: panel.open,
+    revoke: () => choose('rejected'),
+    destroy() {
+      if (disposed) return
+      disposed = true
+      window.removeEventListener('storage', storage)
+      window.removeEventListener('pageshow', sync)
+      session?.abort()
+      panel.remove()
+    }
+  }
+}

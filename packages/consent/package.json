@@ -1,0 +1,54 @@
+{
+  "name": "@ntustray/consent",
+  "version": "0.1.0",
+  "description": "Opt-in analytics controls for MR Studio sites, with bilingual privacy links.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ntustRay/mr-legal.git",
+    "directory": "packages/consent"
+  },
+  "homepage": "https://github.com/ntustRay/mr-legal/tree/main/packages/consent",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc --emitDeclarationOnly && node build.mjs",
+    "test": "npm run build && node checks/browser.mjs",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "esbuild": "0.27.3",
+    "playwright": "1.58.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "typescript": "5.9.3",
+    "zod": "4.1.8"
+  }
+}

@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright'
+import { build } from 'esbuild'
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
+import { Consent } from '../dist/react.js'
+import { ga4 } from '../dist/index.js'
+
+assert.equal(renderToString(createElement(Consent, {
+  site: 'mr-blog', version: '1', analytics: ga4({measurementId:'G-TEST1',cookiePrefix:'mr_blog',allowPage:()=>true})
+})), '')
+const vanilla = await readFile('dist/consent.global.js', 'utf8')
+const react = (await build({
+  stdin: { contents: `
+    import { createElement, StrictMode } from 'react'
+    import { createRoot } from 'react-dom/client'
+    import { Consent } from '@ntustray/consent/react'
+    import { ga4 } from '@ntustray/consent'
+    const root = createRoot(document.getElementById('app'))
+    root.render(createElement(StrictMode, null, createElement(Consent, options(ga4))))
+    window.unmount = () => root.unmount()
+  `, resolveDir: process.cwd() },
+  bundle: true, write: false
+})).outputFiles[0].text
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const errors = []
+const origin = 'https://example.test'
+const home = origin + '/mr-blog/'
+const network = []
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+const click = (page, name) => button(page, name).click()
+const context = await browser.newContext({ viewport: { width: 390, height: 780 } })
+context.setDefaultTimeout(4000)
+context.on('page', page => page.on('pageerror', error => errors.push(error.message)))
+let revision = '1'
+let reactMode = false
+let delayTag = false
+let release
+await context.route('**/*', async route => {
+  const url = new URL(route.request().url())
+  if (url.origin !== origin) {
+    network.push(url.hostname)
+    if (url.hostname !== 'www.googletagmanager.com') return route.fulfill({ status: 204 })
+    if (delayTag) await new Promise(resolve => { release = resolve })
+    // Simulate the tag's command sink. No requests reach Google.
+    return route.fulfill({ contentType:'application/javascript', body: `
+      window.mrLayer_mr_blog.push = function(args) {
+        if (args[0] === 'event' && !window['ga-disable-G-TEST1']) {
+          document.cookie = 'mr_blog_ga=1;path=/mr-blog/'
+          document.cookie = 'mr_blog_ga_TEST1=1;path=/mr-blog/'
+          fetch('https://www.google-analytics.com/g/collect').catch(() => {})
+        }
+      }` })
+  }
+  if (url.pathname === '/client.js') return route.fulfill({ contentType: 'application/javascript', body: reactMode ? react : vanilla })
+  return route.fulfill({ contentType:'text/html', body: `<!doctype html>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <body><div id="app"></div><script>
+    function options(ga4) {
+      const blog = location.pathname.startsWith('/mr-blog/')
+      return { site: blog ? 'mr-blog' : 'mr-financial-blog', locale: blog ? 'zh-TW' : 'en',
+        theme: blog ? 'light' : 'dark', version: '${revision}',
+        analytics: ga4({measurementId:'G-TEST1', cookiePath:'/mr-blog/', cookiePrefix:'mr_blog',
+          allowPage: url => url.host === 'example.test' && url.pathname === '/mr-blog/'}) }
+    }</script><script src="/client.js"></script>
+    ${reactMode ? '' : '<script>window.handle=MRConsent.mountConsent(options(MRConsent.ga4))</script>'}
+  ` })
+})
+const opened = async (url = home, init) => {
+  const page = await context.newPage()
+  if (init) await page.addInitScript(init)
+  await page.goto(url)
+  await page.locator('[data-mr-consent]').waitFor({state:'attached'})
+  return page
+}
+const off = page => page.waitForFunction(() => window['ga-disable-G-TEST1'] === true)
+const checkFit = async page => {
+  const box = await page.locator('section').boundingBox()
+  assert.ok(box && box.x >= 0 && box.x + box.width <= page.viewportSize().width)
+  assert.equal(await page.locator('section').evaluate(el => el.scrollWidth === el.clientWidth), true)
+}
+try {
+  const page = await opened()
+  await checkFit(page)
+  assert.equal(await page.locator('section a').first().getAttribute('href'),'https://ntustray.github.io/mr-legal/mr-blog/zh-TW/privacy/')
+  await click(page, '自訂')
+  await page.keyboard.press('Escape')
+  await click(page, '全部拒絕')
+  await page.reload()
+  await button(page, 'Cookie 設定').waitFor()
+  assert.deepEqual(network, [])
+  assert.deepEqual(await context.cookies(), [])
+  console.log('PASS mobile, keyboard, first visit, reject and reload')
+  const second = await opened()
+  await click(page, 'Cookie 設定')
+  await page.getByRole('checkbox', {name:/Google/}).check()
+  await click(page, '儲存設定')
+  for (const tab of [page,second]) await tab.waitForFunction(() => document.cookie.includes('mr_blog_ga_TEST1=1') && document.querySelector('script[src*="gtag"]'))
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some(e => e.name.includes('/g/collect')))
+  await second.waitForFunction(() => performance.getEntriesByType('resource').some(e => e.name.includes('/g/collect')))
+  assert.equal(network.length,4)
+  await page.evaluate(() => {document.cookie='other_ga=keep;path=/'})
+  await second.evaluate(() => window.handle.revoke())
+  await off(page)
+  assert.deepEqual((await context.cookies()).map(c=>c.name), ['other_ga'])
+  await second.close()
+  await page.reload()
+  assert.equal(network.length,4)
+  console.log('PASS custom opt-in, one tag per tab, cross-tab revoke, isolated cleanup')
+  const sibling = await opened(origin + '/mr-financial-blog/')
+  await sibling.setViewportSize({width:1280,height:800})
+  await checkFit(sibling)
+  assert.equal(await sibling.locator('section a').last().getAttribute('href'),'https://ntustray.github.io/mr-legal/mr-financial-blog/en/terms/')
+  assert.equal(await sibling.locator('section').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(29, 32, 37)')
+  await click(sibling, 'Reject all')
+  await sibling.close()
+  await page.evaluate(() => localStorage.setItem('mr-consent:mr-blog','{bad'))
+  await page.reload()
+  await click(page, '全部接受')
+  await page.waitForFunction(() => document.cookie.includes('mr_blog_ga=1'))
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some(e=>e.name.includes('/g/collect')))
+  await page.close()
+  const before = network.length
+  for (const url of [home+'?q=x',home+'#hidden',home+'private/']) {
+    const guarded = await opened(url)
+    await guarded.close()
+  }
+  for (const init of [
+    () => Object.defineProperty(navigator, 'globalPrivacyControl', {value:true}),
+    () => Object.defineProperty(navigator, 'doNotTrack', {value:'1'})
+  ]) {
+    const tab = await opened(home, init)
+    await click(tab, 'Cookie 設定')
+    assert.ok(await tab.getByRole('checkbox',{name:/Google/}).isDisabled())
+    await tab.close()
+  }
+  const denied = await opened(home, () => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked') } })
+    Object.defineProperty(document, 'cookie', { get() { throw new DOMException('denied', 'SecurityError') } })
+  })
+  await click(denied,'全部接受')
+  await button(denied, '設定未儲存，分析已停用').waitFor()
+  await denied.close()
+  assert.equal(network.length,before)
+  console.log('PASS desktop, dark, English links, sibling isolation, corrupt storage, URL/DNT/GPC/storage guards')
+  reactMode = true
+  const app = await opened()
+  await app.waitForFunction(() => performance.getEntriesByType('resource').some(e=>e.name.includes('/g/collect')))
+  assert.equal(network.length,before+2)
+  await app.evaluate(() => window.unmount())
+  await off(app)
+  assert.equal(await app.locator('[data-mr-consent]').count(),0)
+  await app.close()
+  console.log('PASS React SSR import, StrictMode, persisted acceptance and cleanup')
+  reactMode = false
+  revision = '2'
+  const updated = await opened()
+  await button(updated, '全部接受').waitFor()
+  assert.equal(network.length,before+2)
+  delayTag = true
+  const requested = updated.waitForRequest('**/gtag/js*')
+  await click(updated,'全部接受')
+  await requested
+  await click(updated,'Cookie 設定')
+  await updated.getByRole('checkbox',{name:/Google/}).uncheck()
+  await click(updated,'儲存設定')
+  await off(updated)
+  release()
+  await updated.waitForLoadState('networkidle')
+  assert.equal(network.length,before+3)
+  assert.deepEqual(errors,[])
+  console.log('PASS revision change, revoke during tag load, no uncaught exceptions')
+} finally {
+  await browser.close()
+}
