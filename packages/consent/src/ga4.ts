@@ -23,7 +23,7 @@ export function ga4(options: GA4Options): Analytics {
   }
 
   return {
-    start(signal) {
+    start(signal, stillAllowed) {
       if (signal.aborted || !allowed()) return
       const script = document.createElement('script')
       script.async = true
@@ -43,7 +43,7 @@ export function ga4(options: GA4Options): Analytics {
         queue.length = 0
       }, { once: true })
       script.onload = () => {
-        if (signal.aborted || !allowed()) return
+        if (signal.aborted || stillAllowed?.() === false || !allowed()) return
         tag('js', new Date())
         tag('config', id, {
           cookie_domain: 'none', cookie_path: path, cookie_prefix: prefix,

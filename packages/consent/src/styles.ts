@@ -33,6 +33,7 @@ button { font: inherit; font-weight: 600; cursor: pointer; padding: 8px 13px; mi
 button:hover { opacity: .84 }
 button.subtle { background: transparent; color: var(--ink); border-color: var(--rule) }
 .launcher { border-radius: 24px; font-size: 13px; padding-inline: 16px; max-width: calc(100vw - 28px) }
+.status { display: inline-block; margin-inline-start: 8px; padding-inline-start: 8px; border-inline-start: 1px solid; font-weight: 400 }
 label { display: flex; gap: 10px; align-items: center; padding: 13px 12px; border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; font-weight: 600 }
 label:has(:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent) }
 #notice { font-size: 14px; margin-bottom: 0 }

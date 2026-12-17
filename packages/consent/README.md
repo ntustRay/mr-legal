@@ -98,10 +98,12 @@ For MR Studio sites that already filter routes and handle page views, call `moun
 | `nonce` | For a Content Security Policy, pass the appropriate nonce to both `mountConsent` and `ga4`. Configure allowed sources on the site. |
 
 - **Storage.** The key `mr-consent:<site>` in localStorage contains only the version and decision. Same-origin tabs receive updates. Site keys separate choices but remain readable to scripts on the same origin.
+- **Status.** Cookie settings shows whether analytics is allowed, declined, or blocked by the browser. This reflects permission, not actual network activity. The controller verifies writes, rechecks permission when the window regains focus or the page becomes visible, and checks again before GA4 sends its first page view.
 - **Opt-in.** Analytics stays off when the decision is missing, invalid, outdated, or cannot be saved. With Do Not Track or Global Privacy Control enabled, the panel still displays and saves the preference. Analytics remains off while either signal is active. A saved opt-in can take effect on a later visit without these signals. If the browser blocks writes, a new choice may not persist across visits.
 - **Page views.** The GA4 adapter checks HTTPS, cookie path, and `allowPage` before loading. It skips URLs with a query string or fragment. It sends one initial page view. For single-page apps, disable automatic history tracking in GA4 and check consent and route eligibility for each navigation.
 - **Withdrawal.** The adapter disables the stream, removes the script element, and clears its host-only cookies at the configured path. It cannot retract sent events, cancel every pending request, unload executed code, or clear cookies from other domains and paths. Review legacy cookies separately.
 - **Custom adapters.** Load analytics inside `start(signal)` and stop work when the signal aborts. Use the optional `clear()` method to remove site-specific data when permission is absent. Calling `destroy()` stops the session and preserves the saved decision.
+  If a `mountConsent` adapter waits for an asynchronous operation, use `start(signal, stillAllowed)` and check `if (signal.aborted || stillAllowed?.() === false) return` before sending events.
 
 Review embedded content, sign-in, third-party comments, and each site's disclosures separately. Test the deployed site before relying on the integration.
 

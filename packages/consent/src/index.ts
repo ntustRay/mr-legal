@@ -4,7 +4,8 @@ export { ga4 } from './ga4.js'
 
 export type Decision = 'pending' | 'accepted' | 'rejected'
 export interface Analytics {
-  start(signal: AbortSignal): void
+  /** Recheck permission before dispatching work after an asynchronous delay. */
+  start(signal: AbortSignal, stillAllowed?: () => boolean): void
   clear?(): void
 }
 export interface ConsentOptions {
@@ -64,11 +65,14 @@ export function mountConsent(options: ConsentOptions) {
     } else if (!session) {
       const controller = new AbortController()
       session = controller
+      function stillAllowed() {
+        if (controller.signal.aborted || disposed) return false
+        sync()
+        return !controller.signal.aborted
+      }
       // React StrictMode can dispose an effect before this microtask runs.
       queueMicrotask(() => {
-        if (!controller.signal.aborted && !privacySignal() && read() === 'accepted') {
-          analytics.start(controller.signal)
-        }
+        if (stillAllowed()) analytics.start(controller.signal, stillAllowed)
       })
     }
   }
@@ -77,6 +81,8 @@ export function mountConsent(options: ConsentOptions) {
     if (disposed) return
     try {
       localStorage.setItem(key, JSON.stringify({ version, decision: next }))
+      // Treat a silently ignored write like a quota error, including stale grants.
+      if (read() !== next) throw new Error('Consent was not persisted')
     } catch {
       // A quota error can prevent overwriting a previous grant.
       try {
@@ -91,15 +97,20 @@ export function mountConsent(options: ConsentOptions) {
   }
 
   function sync() {
-    if (writeFailed) return
+    if (disposed || writeFailed) return
     const next = read()
     if (next !== decision || blocked !== privacySignal()) apply(next)
   }
   function storage(event: StorageEvent) {
     if (event.key === key || event.key === null) sync()
   }
+  function onVisibilityChange() {
+    if (document.visibilityState === 'visible') sync()
+  }
   window.addEventListener('storage', storage)
   window.addEventListener('pageshow', sync)
+  window.addEventListener('focus', sync)
+  document.addEventListener('visibilitychange', onVisibilityChange)
   apply(read())
   return {
     // Keep the effective permission separate from the stored preference.
@@ -111,6 +122,8 @@ export function mountConsent(options: ConsentOptions) {
       disposed = true
       window.removeEventListener('storage', storage)
       window.removeEventListener('pageshow', sync)
+      window.removeEventListener('focus', sync)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       session?.abort()
       panel.remove()
     }

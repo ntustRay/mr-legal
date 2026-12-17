@@ -49,6 +49,10 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
   title.id = 'prompt'
   const launcher = button(settings, open)
   launcher.className = 'launcher'
+  launcher.setAttribute('aria-haspopup', 'dialog')
+  const status = element('span')
+  status.setAttribute('role', 'status')
+  status.className = 'status'
   const dialog = element('dialog')
   dialog.setAttribute('aria-labelledby', 'settings')
   const heading = element('h2', settings)
@@ -62,6 +66,7 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
   optional.append(analytics, t('網站分析（Google Analytics）', 'Site analytics (Google Analytics)'))
   const reason = element('p')
   reason.id = 'notice'
+  reason.setAttribute('role', 'status')
   const reject = button(t('拒絕分析', 'Decline analytics'), () => choose('rejected'))
   const save = button(t('儲存設定', 'Save settings'), () => choose(analytics.checked ? 'accepted' : 'rejected'))
   const cancel = button(t('取消', 'Cancel'), () => dialog.close())
@@ -101,6 +106,18 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
       const target = firstVisit ? banner : dialog
       if (form.parentNode !== target) target.append(form)
       launcher.textContent = failed ? t('設定未儲存，分析已停用', 'Settings not saved · Analytics off') : settings
+      if (!failed && !firstVisit) {
+        status.textContent = blocked
+          ? t('瀏覽器已停用分析', 'Analytics blocked by browser')
+          : accepted ? t('分析已開啟', 'Analytics on') : t('分析已關閉', 'Analytics off')
+        launcher.append(status)
+        launcher.setAttribute('aria-label', settings)
+        status.id = 'analytics-status'
+        launcher.setAttribute('aria-describedby', status.id)
+      } else {
+        launcher.removeAttribute('aria-label')
+        launcher.removeAttribute('aria-describedby')
+      }
       reason.hidden = !blocked && !failed
       reason.textContent = failed
         ? t('無法儲存偏好，網站分析已停用。', 'Storage unavailable. Analytics is off.')
