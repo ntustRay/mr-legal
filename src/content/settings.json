@@ -3,8 +3,8 @@
   "brand": "MR Studio",
   "email": "ntustray.opensource@gmail.com",
   "operator": ["MingRay Hsu", "MingRay Hsu"],
-  "release": "1.1.0",
-  "date": "2026-12-13",
+  "release": "1.1.1",
+  "date": "2026-12-17",
   "modules": {
     "comments": [
       "公開留言",
@@ -83,6 +83,14 @@
     ]
   ],
   "history": [
+    {
+      "version": "1.1.1",
+      "date": "2026-12-17",
+      "summary": [
+        "首次造訪即可勾選網站分析。說明如何儲存或撤回選擇，以及 DNT 和 GPC 如何影響分析。",
+        "The first visit now shows an analytics checkbox. Updated the instructions for saving and withdrawing choices and explained how DNT and GPC affect analytics."
+      ]
+    },
     {
       "version": "1.1.0",
       "date": "2026-12-13",
