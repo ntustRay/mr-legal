@@ -83,6 +83,7 @@ export function PrivacyControls() {
 ## 行為與限制
 
 - `localStorage` 使用 `mr-consent:<site>`，只保存 version 和 decision。變更用途時更新 version，重新詢問。不同 origin 不同步。相同 origin 以 slug 分隔，仍可被同源腳本讀取。
+- 首次造訪會直接在畫面底部顯示「網站分析」勾選框，預設不勾選。按「儲存設定」或「拒絕分析」才寫入 localStorage。開啟 DNT 或 GPC 時仍可儲存選擇，隱私訊號生效期間不會載入分析。若已勾選同意，下次在未發送隱私訊號時造訪即可生效。
 - 未選擇、損壞、版本不符、儲存失敗、DNT 或 GPC 都不會啟動分析。若瀏覽器完全拒絕寫入，無法保證下次造訪保留這次選擇。設定可隨時重開，同源其他分頁會接收 storage 變更。
 - GA4 範例僅支援 HTTPS、無 query/hash、符合 cookiePath 及 allowPage 的初次頁面。預設不自動追蹤 SPA 導航。若有 CSP，可分別傳入 nonce 給 mountConsent 和 ga4，並按站點配置允許來源。
 - 撤回時停用該串流，移除 script 並清除本設定的 host-only GA Cookie。不能撤回已送出的事件、取消所有進行中的請求、卸載已執行的第三方程式或清除其他網域、舊路徑的 Cookie。舊站要另行盤點，尤其避免誤刪同網域其他產品的 Cookie。

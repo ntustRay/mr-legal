@@ -16,8 +16,8 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
   root.append(sheet)
   const settings = t('Cookie 設定', 'Cookie settings')
   const blurb = t(
-    '請先查看本站的使用條款摘要與隱私權說明。只有你同意後，我們才會使用 Google Analytics 統計瀏覽情形。拒絕不影響使用，隨時可在 Cookie 設定更改。',
-    'Review the terms summary and privacy notice. We use Google Analytics only with your permission. You can decline and still use the site. Change your choice anytime in Cookie settings.'
+    '是否允許本站使用 Google Analytics 統計瀏覽情形？不勾選也能使用本站。選擇會保存在這個瀏覽器，隨時可在「Cookie 設定」更改。',
+    'May we use Google Analytics to measure visits? You can use the site without it. This browser remembers your choice. Change it anytime in Cookie settings.'
   )
   function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
     const node = document.createElement(tag)
@@ -42,48 +42,46 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
     }
     return row
   }
-  let accepted = false
   const banner = element('section')
+  banner.setAttribute('role', 'dialog')
   banner.setAttribute('aria-labelledby', 'prompt')
   const title = element('h2', t('使用條款與隱私權', 'Terms and privacy'))
   title.id = 'prompt'
-  const actions = element('div')
-  actions.className = 'actions'
-  const reject = button(t('拒絕分析', 'Decline analytics'), () => choose('rejected'))
-  const accept = button(t('同意分析', 'Allow analytics'), () => choose('accepted'))
-  const customize = button(t('自訂', 'Customize'), open)
-  customize.className = 'subtle'
-  actions.append(customize, reject, accept)
-  banner.append(title, element('p', blurb), links(), actions)
   const launcher = button(settings, open)
   launcher.className = 'launcher'
   const dialog = element('dialog')
   dialog.setAttribute('aria-labelledby', 'settings')
   const heading = element('h2', settings)
   heading.id = 'settings'
-  const necessary = element('input')
-  necessary.type = 'checkbox'
-  necessary.checked = true
-  necessary.disabled = true
-  const essential = element('label')
-  essential.append(necessary, t('記住偏好（必要）', 'Remember preferences (required)'))
+
+  // Share one checkbox between the first visit and the settings dialog.
+  const form = element('div')
   const analytics = element('input')
   analytics.type = 'checkbox'
   const optional = element('label')
   optional.append(analytics, t('網站分析（Google Analytics）', 'Site analytics (Google Analytics)'))
   const reason = element('p')
+  reason.id = 'notice'
+  const reject = button(t('拒絕分析', 'Decline analytics'), () => choose('rejected'))
   const save = button(t('儲存設定', 'Save settings'), () => choose(analytics.checked ? 'accepted' : 'rejected'))
   const cancel = button(t('取消', 'Cancel'), () => dialog.close())
   cancel.className = 'subtle'
   const controls = element('div')
   controls.className = 'actions'
-  controls.append(cancel, save)
-  dialog.append(heading, element('p', blurb), essential, optional, reason, links(), controls)
+  controls.append(reject, cancel, save)
+  form.append(element('p', blurb), links(), optional, reason, controls)
+  banner.append(title)
+  dialog.append(heading)
   root.append(banner, launcher, dialog)
   document.body.append(host)
 
+  let accepted = false
   function open() {
     if (!host.isConnected || dialog.open) return
+    if (!banner.hidden) {
+      analytics.focus({preventScroll: true})
+      return
+    }
     analytics.checked = accepted
     dialog.showModal()
   }
@@ -94,15 +92,22 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
       const focus = Boolean(root.activeElement)
       if (dialog.open) dialog.close()
       accepted = decision === 'accepted'
-      banner.hidden = decision !== 'pending'
-      launcher.hidden = !banner.hidden
+      analytics.checked = accepted
+      const firstVisit = decision === 'pending'
+      banner.hidden = !firstVisit
+      launcher.hidden = firstVisit
+      reject.hidden = !firstVisit
+      cancel.hidden = firstVisit
+      const target = firstVisit ? banner : dialog
+      if (form.parentNode !== target) target.append(form)
       launcher.textContent = failed ? t('設定未儲存，分析已停用', 'Settings not saved · Analytics off') : settings
-      analytics.disabled = blocked
       reason.hidden = !blocked && !failed
-      reason.textContent = blocked
-        ? t('瀏覽器已啟用 DNT 或 GPC，網站分析已停用。', 'Your browser signals DNT or GPC. Analytics is off.')
-        : t('無法儲存偏好，網站分析已停用。', 'Storage unavailable. Analytics is off.')
-      if (focus) (banner.hidden ? launcher : customize).focus()
+      reason.textContent = failed
+        ? t('無法儲存偏好，網站分析已停用。', 'Storage unavailable. Analytics is off.')
+        : t('瀏覽器已啟用 DNT 或 GPC。你可以儲存選擇，隱私訊號開啟期間不會載入分析。', 'DNT or GPC is on. You can save your choice. Analytics stays off while the browser signal is on.')
+      if (reason.hidden) analytics.removeAttribute('aria-describedby')
+      else analytics.setAttribute('aria-describedby', reason.id)
+      if (focus) (firstVisit ? analytics : launcher).focus({preventScroll: true})
     }
   }
 }

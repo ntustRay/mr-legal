@@ -19,10 +19,13 @@ section, dialog {
 dialog { margin: auto; font: inherit; color-scheme: inherit }
 dialog::backdrop { background: #0a122070 }
 section, .launcher { bottom: var(--edge); left: max(14px, env(safe-area-inset-left)) }
+section { animation: reveal .16s ease-out }
+@keyframes reveal { from { opacity: 0; transform: translateY(10px) } }
+@media (prefers-reduced-motion: reduce) { section { animation: none } }
 h2 { font-size: 1.27em; line-height: 1.3; letter-spacing: -.015em; margin: 0 }
 p { color: var(--copy); margin: 10px 0 14px }
 .links, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
-.links { gap: 6px 16px; margin-top: 12px }
+.links { gap: 6px 16px; margin: 0 0 12px }
 a { color: var(--accent); font-size: 14px; text-underline-offset: 4px; padding-block: 5px }
 .actions { margin-top: 16px }
 button { font: inherit; font-weight: 600; cursor: pointer; padding: 8px 13px; min-height: 44px;
@@ -30,12 +33,13 @@ button { font: inherit; font-weight: 600; cursor: pointer; padding: 8px 13px; mi
 button:hover { opacity: .84 }
 button.subtle { background: transparent; color: var(--ink); border-color: var(--rule) }
 .launcher { border-radius: 24px; font-size: 13px; padding-inline: 16px; max-width: calc(100vw - 28px) }
-label { display: flex; gap: 10px; align-items: center; padding: 11px 0; border-top: 1px solid var(--rule) }
-input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; flex-shrink: 0 }
+label { display: flex; gap: 10px; align-items: center; padding: 13px 12px; border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; font-weight: 600 }
+label:has(:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent) }
+#notice { font-size: 14px; margin-bottom: 0 }
+input { cursor: pointer; width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex-shrink: 0 }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
 @media(max-width: 480px) {
   section, dialog { padding: 18px }
-  section .subtle { flex-basis: 100% }
   button { padding-inline: 6px }
 }
 `

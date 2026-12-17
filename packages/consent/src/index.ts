@@ -31,6 +31,7 @@ export function mountConsent(options: ConsentOptions) {
   if (document.querySelector('[data-mr-consent]')) throw new Error('Mount consent once per document')
   const panel = createPanel(options, choose)
   let decision: Decision = 'pending'
+  let blocked = false
   let session: AbortController | null = null
   let disposed = false
   let writeFailed = false
@@ -53,10 +54,10 @@ export function mountConsent(options: ConsentOptions) {
 
   function apply(next: Decision, failed = false) {
     writeFailed = failed
-    const blocked = privacySignal()
-    decision = blocked ? 'rejected' : next
+    blocked = privacySignal()
+    decision = next
     panel.render(decision, blocked, failed)
-    if (decision !== 'accepted') {
+    if (blocked || decision !== 'accepted') {
       session?.abort()
       session = null
       analytics.clear?.()
@@ -74,7 +75,6 @@ export function mountConsent(options: ConsentOptions) {
 
   function choose(next: 'accepted' | 'rejected') {
     if (disposed) return
-    if (privacySignal()) next = 'rejected'
     try {
       localStorage.setItem(key, JSON.stringify({ version, decision: next }))
     } catch {
@@ -93,7 +93,7 @@ export function mountConsent(options: ConsentOptions) {
   function sync() {
     if (writeFailed) return
     const next = read()
-    if ((privacySignal() ? 'rejected' : next) !== decision) apply(next)
+    if (next !== decision || blocked !== privacySignal()) apply(next)
   }
   function storage(event: StorageEvent) {
     if (event.key === key || event.key === null) sync()
@@ -102,7 +102,8 @@ export function mountConsent(options: ConsentOptions) {
   window.addEventListener('pageshow', sync)
   apply(read())
   return {
-    getDecision: () => decision,
+    // Keep the effective permission separate from the stored preference.
+    getDecision: (): Decision => blocked && decision === 'accepted' ? 'rejected' : decision,
     open: panel.open,
     revoke: () => choose('rejected'),
     destroy() {

@@ -2,7 +2,7 @@
 
 [繁體中文](https://github.com/ntustRay/mr-legal/blob/main/packages/consent/docs/zh-TW.md)
 
-Ask visitors before loading Google Analytics 4. The banner offers **Allow analytics**, **Decline analytics**, and **Customize**. Visitors can reopen Cookie settings at any time to withdraw consent.
+Ask visitors before loading Google Analytics 4. On the first visit, the bottom panel shows an unchecked **Site analytics** checkbox. Select it and choose **Save settings** to opt in, or choose **Decline analytics** to opt out. Visitors can reopen Cookie settings at any time to withdraw consent.
 
 Built for MR Studio sites using React, Next.js, Astro, or vanilla JavaScript. Each site stores its own choice and links to its own [MR Legal Center](https://ntustray.github.io/mr-legal/en/) pages.
 
@@ -98,7 +98,7 @@ For MR Studio sites that already filter routes and handle page views, call `moun
 | `nonce` | For a Content Security Policy, pass the appropriate nonce to both `mountConsent` and `ga4`. Configure allowed sources on the site. |
 
 - **Storage.** The key `mr-consent:<site>` in localStorage contains only the version and decision. Same-origin tabs receive updates. Site keys separate choices but remain readable to scripts on the same origin.
-- **Opt-in.** Analytics stays off when the decision is missing, invalid, outdated, or cannot be saved. The controller also honors Do Not Track and Global Privacy Control. If the browser blocks writes, a new choice may not persist across visits.
+- **Opt-in.** Analytics stays off when the decision is missing, invalid, outdated, or cannot be saved. With Do Not Track or Global Privacy Control enabled, the panel still displays and saves the preference. Analytics remains off while either signal is active. A saved opt-in can take effect on a later visit without these signals. If the browser blocks writes, a new choice may not persist across visits.
 - **Page views.** The GA4 adapter checks HTTPS, cookie path, and `allowPage` before loading. It skips URLs with a query string or fragment. It sends one initial page view. For single-page apps, disable automatic history tracking in GA4 and check consent and route eligibility for each navigation.
 - **Withdrawal.** The adapter disables the stream, removes the script element, and clears its host-only cookies at the configured path. It cannot retract sent events, cancel every pending request, unload executed code, or clear cookies from other domains and paths. Review legacy cookies separately.
 - **Custom adapters.** Load analytics inside `start(signal)` and stop work when the signal aborts. Use the optional `clear()` method to remove site-specific data when permission is absent. Calling `destroy()` stops the session and preserves the saved decision.
