@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { checkPageViews } from './check-page-views.mjs'
 import { readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
@@ -137,5 +138,7 @@ async function check({site, url, i, mode}) {
 async function worker() {
   while (queue.length) await check(queue.shift())
 }
-try { await Promise.all([worker(), worker(), worker(), worker()]) }
-finally { await browser.close() }
+try {
+  await checkPageViews(browser, projects)
+  await Promise.all([worker(), worker(), worker(), worker()])
+} finally { await browser.close() }
