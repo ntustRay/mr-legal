@@ -36,6 +36,9 @@ export function ga4(options: GA4Options): Analytics {
       function tag(..._args: unknown[]) {
         queue.push(arguments)
       }
+      // A managed Google tag can fire on initialization, before onload or config.
+      // Queue only the opt-out here. Keep all measurement behind the consent recheck.
+      tag('set', 'send_page_view', false)
       signal.addEventListener('abort', () => {
         Reflect.set(window, flag, true)
         script.remove()
@@ -43,6 +46,7 @@ export function ga4(options: GA4Options): Analytics {
         queue.length = 0
       }, { once: true })
       script.onload = () => {
+        script.onload = null
         if (signal.aborted || stillAllowed?.() === false || !allowed()) return
         tag('js', new Date())
         tag('config', id, {

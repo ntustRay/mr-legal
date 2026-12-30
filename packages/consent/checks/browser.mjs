@@ -43,15 +43,27 @@ await context.route('**/*', async route => {
     network.push(url.hostname)
     if (url.hostname !== 'www.googletagmanager.com') return route.fulfill({ status: 204 })
     if (delayTag) await new Promise(resolve => { release = resolve })
-    // Simulate the tag's command sink. No requests reach Google.
+    // Simulate a destination that auto-fires during initialization, before onload.
+    // Requests are intercepted above. Only count actual page_view commands.
     return route.fulfill({ contentType:'application/javascript', body: `
-      window.mrLayer_mr_blog.push = function(args) {
-        if (args[0] === 'event' && !window['ga-disable-G-TEST1']) {
+      (() => {
+        const layer = window.mrLayer_mr_blog
+        window.initialCommands = layer.map(args => Array.from(args))
+        window.views = []
+        function view(source) {
+          if (window['ga-disable-G-TEST1']) return
+          window.views.push(source)
           document.cookie = 'mr_blog_ga=1;path=/mr-blog/'
           document.cookie = 'mr_blog_ga_TEST1=1;path=/mr-blog/'
-          fetch('https://www.google-analytics.com/g/collect').catch(() => {})
+          fetch('https://www.google-analytics.com/g/collect?en=page_view').catch(() => {})
         }
-      }` })
+        const first = layer[0]
+        if (first?.[0] !== 'set' || first[1] !== 'send_page_view' || first[2] !== false) view('auto')
+        layer.push = args => {
+          if (args[0] === 'config' && args[2]?.send_page_view !== false) view('config')
+          if (args[0] === 'event' && args[1] === 'page_view') view(args[2]?.send_to)
+        }
+      })()` })
   }
   if (url.pathname === '/client.js') return route.fulfill({ contentType: 'application/javascript', body: reactMode ? react : vanilla })
   return route.fulfill({ contentType:'text/html', body: `<!doctype html>
@@ -115,7 +127,12 @@ try {
   for (const tab of [page,second]) await tab.waitForFunction(() => document.cookie.includes('mr_blog_ga_TEST1=1') && document.querySelector('script[src*="gtag"]'))
   await page.waitForFunction(() => performance.getEntriesByType('resource').some(e => e.name.includes('/g/collect')))
   await second.waitForFunction(() => performance.getEntriesByType('resource').some(e => e.name.includes('/g/collect')))
+  for (const tab of [page, second]) {
+    assert.deepEqual(await tab.evaluate(() => window.initialCommands), [['set', 'send_page_view', false]])
+    assert.deepEqual(await tab.evaluate(() => window.views), ['G-TEST1'])
+  }
   assert.equal(network.length,4)
+  console.log('PASS one manual page_view per document with early Google tag initialization')
   await second.getByText('分析已開啟', {exact:true}).waitFor()
   await page.evaluate(() => {document.cookie='other_ga=keep;path=/'})
   await second.evaluate(() => window.handle.revoke())
