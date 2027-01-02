@@ -30,7 +30,9 @@ a { color: var(--accent); font-size: 14px; text-underline-offset: 4px; padding-b
 .actions { margin-top: 16px }
 button { font: inherit; font-weight: 600; cursor: pointer; padding: 8px 13px; min-height: 44px;
   border-radius: 10px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); flex: 1 1 auto }
-button:hover { opacity: .84 }
+button:enabled:hover { opacity: .84 }
+button:disabled { opacity: .55; cursor: not-allowed }
+#choice { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--ink) }
 button.subtle { background: transparent; color: var(--ink); border-color: var(--rule) }
 .launcher { border-radius: 24px; font-size: 13px; padding-inline: 16px; max-width: calc(100vw - 28px) }
 .status { display: inline-block; margin-inline-start: 8px; padding-inline-start: 8px; border-inline-start: 1px solid; font-weight: 400 }

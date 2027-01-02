@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { build } from 'esbuild'
@@ -11,6 +12,7 @@ assert.equal(renderToString(createElement(Consent, {
   site: 'mr-blog', version: '1', analytics: ga4({measurementId:'G-TEST1',cookiePrefix:'mr_blog',allowPage:()=>true})
 })), '')
 const vanilla = await readFile('dist/consent.global.js', 'utf8')
+console.log('Browser bundle SHA256', createHash('sha256').update(vanilla).digest('hex'))
 const react = (await build({
   stdin: { contents: `
     import { createElement, StrictMode } from 'react'
@@ -72,6 +74,7 @@ await context.route('**/*', async route => {
     function options(ga4) {
       const blog = location.pathname.startsWith('/mr-blog/')
       return { site: blog ? 'mr-blog' : 'mr-financial-blog', locale: blog ? 'zh-TW' : 'en',
+        onStatusChange: text => { window.footerStatus = text },
         theme: blog ? 'light' : 'dark', version: '${revision}',
         analytics: ga4({measurementId:'G-TEST1', cookiePath:'/mr-blog/', cookiePrefix:'mr_blog',
           allowPage: url => url.host === 'example.test' && url.pathname === '/mr-blog/'}) }
@@ -102,14 +105,28 @@ try {
     await checkbox(tab).check()
     await click(tab, '儲存設定')
   }
+  const status = async (tab, preference, blocked = false) => {
+    const accepted = preference === 'accepted'
+    const expected = accepted ? '已同意分析' + (blocked ? ' · 瀏覽器阻擋中' : '') : '已拒絕分析'
+    const launcher = button(tab, 'Cookie 設定')
+    await launcher.getByText(expected, {exact:true}).waitFor()
+    assert.equal(await launcher.getAttribute('aria-describedby'), 'analytics-status')
+    assert.equal(await launcher.evaluate(el => el.scrollWidth <= el.clientWidth), true)
+    assert.deepEqual(await tab.evaluate(() => [
+      window.footerStatus, window.handle.getPreference(), window.handle.getDecision()
+    ]), [expected, preference, blocked ? 'rejected' : preference])
+    assert.equal((await stored(tab)).decision, preference)
+  }
   assert.equal(await stored(page), null)
+  assert.equal(await button(page, '儲存設定').isDisabled(), true)
+  assert.equal(await page.evaluate(() => window.footerStatus), '')
   assert.equal(await checkbox(page).isChecked(), false)
   await checkbox(page).focus()
   await page.keyboard.press('Space')
   assert.equal(await checkbox(page).isChecked(), true)
   assert.deepEqual(network, [])
   await click(page, '拒絕分析')
-  await page.getByText('分析已關閉', {exact:true}).waitFor()
+  await status(page, 'rejected')
   assert.deepEqual(await stored(page), {version:'1', decision:'rejected'})
   await page.reload()
   await button(page, 'Cookie 設定').waitFor()
@@ -117,6 +134,12 @@ try {
   assert.deepEqual(await context.cookies(), [])
   console.log('PASS mobile, keyboard, first visit, reject and reload')
   const second = await opened()
+  await click(page, 'Cookie 設定')
+  assert.equal(await page.locator('dialog #choice').textContent(), '已拒絕分析')
+  await checkbox(page).check()
+  assert.equal(await page.locator('dialog #choice').textContent(), '儲存後將同意分析')
+  await click(page, '取消')
+  await status(page, 'rejected')
   await click(page, 'Cookie 設定')
   await checkbox(page).check()
   await page.keyboard.press('Escape')
@@ -133,11 +156,12 @@ try {
   }
   assert.equal(network.length,4)
   console.log('PASS one manual page_view per document with early Google tag initialization')
-  await second.getByText('分析已開啟', {exact:true}).waitFor()
+  for (const tab of [page, second]) await status(tab, 'accepted')
   await page.evaluate(() => {document.cookie='other_ga=keep;path=/'})
   await second.evaluate(() => window.handle.revoke())
   await off(page)
   assert.deepEqual((await context.cookies()).map(c=>c.name), ['other_ga'])
+  for (const tab of [page, second]) await status(tab, 'rejected')
   await second.close()
   await page.reload()
   assert.equal(network.length,4)
@@ -148,7 +172,11 @@ try {
   assert.equal(await sibling.locator('section a').last().getAttribute('href'),'https://ntustray.github.io/mr-legal/mr-financial-blog/en/terms/')
   assert.equal(await sibling.locator('section').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(29, 32, 37)')
   await click(sibling, 'Decline analytics')
-  await sibling.getByText('Analytics off', {exact:true}).waitFor()
+  await button(sibling, 'Cookie settings').getByText('Analytics declined', {exact:true}).waitFor()
+  await click(sibling, 'Cookie settings')
+  await checkbox(sibling).check()
+  await click(sibling, 'Save settings')
+  await button(sibling, 'Cookie settings').getByText('Analytics accepted', {exact:true}).waitFor()
   await sibling.close()
   await page.evaluate(() => localStorage.setItem('mr-consent:mr-blog','{bad'))
   await page.reload()
@@ -166,7 +194,7 @@ try {
     () => Object.defineProperty(navigator, 'doNotTrack', {value:'1'})
   ]) {
     const tab = await opened(home, init)
-    await tab.getByText('瀏覽器已停用分析', {exact:true}).waitFor()
+    await status(tab, 'accepted', true)
     await click(tab, 'Cookie 設定')
     assert.ok(await checkbox(tab).isChecked())
     assert.ok(await checkbox(tab).isEnabled())
@@ -179,18 +207,24 @@ try {
     assert.equal(await stored(tab), null)
     await accept(tab)
     assert.deepEqual(await stored(tab), {version:'1',decision:'accepted'})
+    await status(tab, 'accepted', true)
     await tab.reload()
+    await status(tab, 'accepted', true)
     assert.equal(await tab.locator('section').isVisible(), false)
     await click(tab, 'Cookie 設定')
     assert.ok(await checkbox(tab).isChecked())
     await checkbox(tab).uncheck()
+    assert.equal(await tab.locator('dialog #choice').textContent(), '儲存後將拒絕分析')
     await click(tab,'儲存設定')
+    await status(tab, 'rejected', true)
     assert.deepEqual(await stored(tab), {version:'1',decision:'rejected'})
     await tab.reload()
+    await status(tab, 'rejected', true)
     await click(tab,'Cookie 設定')
     assert.equal(await checkbox(tab).isChecked(), false)
     await checkbox(tab).check()
     await click(tab,'儲存設定')
+    await status(tab, 'accepted', true)
     assert.equal(network.length,before)
     await tab.close()
   }
@@ -200,6 +234,8 @@ try {
   })
   await accept(denied)
   await button(denied, '設定未儲存，分析已停用').waitFor()
+  assert.equal(await denied.evaluate(() => window.handle.getPreference()), 'pending')
+  assert.equal(await denied.evaluate(() => window.footerStatus), '設定未儲存，分析已停用')
   await denied.close()
   assert.equal(network.length,before)
   console.log('PASS desktop, dark, English links, sibling isolation, corrupt storage, URL/DNT/GPC/storage guards')
@@ -259,7 +295,7 @@ try {
     window.dispatchEvent(new Event('focus'))
   })
   await off(delayed)
-  await delayed.getByText('瀏覽器已停用分析', {exact:true}).waitFor()
+  await status(delayed, 'accepted', true)
   assert.equal(await delayed.evaluate(() => window.handle.getDecision()), 'rejected')
   assert.equal((await stored(delayed)).decision, 'accepted')
   assert.ok(!(await delayed.evaluate(() => document.cookie)).includes('mr_blog_ga'))
@@ -291,7 +327,31 @@ try {
   await off(launcher)
   assert.equal(await launcher.evaluate(() => window.started),false)
   assert.ok(!(await launcher.evaluate(() => document.cookie)).includes('mr_blog_ga'))
+  await launcher.evaluate(() => {
+    window.handle.destroy()
+    window.handle = MRConsent.mountSite('mr-blog','G-TEST1', () => { window.started = true })
+  })
+  await click(launcher, 'Cookie 設定')
+  await accept(launcher)
+  assert.equal(await launcher.evaluate(() => window.started), true)
   await launcher.close()
+
+  const again = await opened()
+  await accept(again)
+  await again.waitForFunction(() => performance.getEntriesByType('resource').some(e => e.name.includes('/g/collect')))
+  await status(again, 'accepted')
+  await click(again, 'Cookie 設定')
+  await checkbox(again).uncheck()
+  await click(again, '儲存設定')
+  await status(again, 'rejected')
+  await off(again)
+  await click(again, 'Cookie 設定')
+  await accept(again)
+  await status(again, 'accepted')
+  await again.waitForLoadState('networkidle')
+  assert.equal(await again.evaluate(() => performance.getEntriesByType('resource').filter(e => e.name.includes('/g/collect')).length), 1)
+  await again.close()
+  console.log('PASS choice, footer, permission, DNT/GPC, remount and same-page re-consent')
   assert.deepEqual(errors,[])
   console.log('PASS revision change, revoke during tag load, no uncaught exceptions')
 } finally {

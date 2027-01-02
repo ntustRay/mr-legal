@@ -64,6 +64,9 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
   analytics.type = 'checkbox'
   const optional = element('label')
   optional.append(analytics, t('網站分析（Google Analytics）', 'Site analytics (Google Analytics)'))
+  const choice = element('p')
+  choice.id = 'choice'
+  choice.setAttribute('role', 'status')
   const reason = element('p')
   reason.id = 'notice'
   reason.setAttribute('role', 'status')
@@ -74,13 +77,24 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
   const controls = element('div')
   controls.className = 'actions'
   controls.append(reject, cancel, save)
-  form.append(element('p', blurb), links(), optional, reason, controls)
+  form.append(element('p', blurb), links(), optional, choice, reason, controls)
   banner.append(title)
   dialog.append(heading)
   root.append(banner, launcher, dialog)
   document.body.append(host)
 
   let accepted = false
+  let saved = ''
+  function preview() {
+    const checked = analytics.checked
+    save.disabled = !banner.hidden && !checked
+    choice.textContent = save.disabled
+      ? t('勾選後按「儲存設定」即可同意分析。', 'Select the checkbox and save to allow analytics.')
+      : saved && checked === accepted ? saved
+      : checked ? t('儲存後將同意分析', 'Save to accept analytics')
+      : t('儲存後將拒絕分析', 'Save to decline analytics')
+  }
+  analytics.onchange = preview
   function open() {
     if (!host.isConnected || dialog.open) return
     if (!banner.hidden) {
@@ -88,6 +102,7 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
       return
     }
     analytics.checked = accepted
+    preview()
     dialog.showModal()
   }
   return {
@@ -105,11 +120,14 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
       cancel.hidden = firstVisit
       const target = firstVisit ? banner : dialog
       if (form.parentNode !== target) target.append(form)
-      launcher.textContent = failed ? t('設定未儲存，分析已停用', 'Settings not saved · Analytics off') : settings
+      const failure = t('設定未儲存，分析已停用', 'Settings not saved · Analytics off')
+      const preference = accepted ? t('已同意分析', 'Analytics accepted') : t('已拒絕分析', 'Analytics declined')
+      const restriction = blocked && accepted ? t(' · 瀏覽器阻擋中', ' · Blocked by browser') : ''
+      saved = firstVisit ? '' : failed ? failure : preference + restriction
+      preview()
+      launcher.textContent = failed ? failure : settings
       if (!failed && !firstVisit) {
-        status.textContent = blocked
-          ? t('瀏覽器已停用分析', 'Analytics blocked by browser')
-          : accepted ? t('分析已開啟', 'Analytics on') : t('分析已關閉', 'Analytics off')
+        status.textContent = saved
         launcher.append(status)
         launcher.setAttribute('aria-label', settings)
         status.id = 'analytics-status'
@@ -125,6 +143,7 @@ export function createPanel(options: ConsentOptions, choose: (next: 'accepted' |
       if (reason.hidden) analytics.removeAttribute('aria-describedby')
       else analytics.setAttribute('aria-describedby', reason.id)
       if (focus) (firstVisit ? analytics : launcher).focus({preventScroll: true})
+      return saved
     }
   }
 }

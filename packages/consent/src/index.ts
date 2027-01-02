@@ -15,6 +15,8 @@ export interface ConsentOptions {
   theme?: 'auto' | 'light' | 'dark'
   analytics: Analytics
   nonce?: string
+  /** Localized label for a second settings button. Empty before a choice. */
+  onStatusChange?: (status: string) => void
 }
 
 const slug = z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/))
@@ -57,7 +59,7 @@ export function mountConsent(options: ConsentOptions) {
     writeFailed = failed
     blocked = privacySignal()
     decision = next
-    panel.render(decision, blocked, failed)
+    const label = panel.render(decision, blocked, failed)
     if (blocked || decision !== 'accepted') {
       session?.abort()
       session = null
@@ -75,6 +77,8 @@ export function mountConsent(options: ConsentOptions) {
         if (stillAllowed()) analytics.start(controller.signal, stillAllowed)
       })
     }
+    // A host's optional status display must never interrupt revocation.
+    options.onStatusChange?.(label)
   }
 
   function choose(next: 'accepted' | 'rejected') {
@@ -115,6 +119,7 @@ export function mountConsent(options: ConsentOptions) {
   return {
     // Keep the effective permission separate from the stored preference.
     getDecision: (): Decision => blocked && decision === 'accepted' ? 'rejected' : decision,
+    getPreference: (): Decision => writeFailed ? 'pending' : decision,
     open: panel.open,
     revoke: () => choose('rejected'),
     destroy() {
@@ -130,6 +135,9 @@ export function mountConsent(options: ConsentOptions) {
   }
 }
 
+// Remember only flags set by this module. A pre-existing external opt-out wins.
+const disabledBySite = new Set<string>()
+
 /** Adapter for sites with their own URL filters, cookie paths and GA4 page views. */
 export function mountSite(site: string, measurementId: string, start: Analytics['start']) {
   const id = z.string().check(z.regex(/^G-[A-Z0-9]+$/)).parse(measurementId)
@@ -137,8 +145,9 @@ export function mountSite(site: string, measurementId: string, start: Analytics[
   const path = location.hostname === 'ntustray.github.io' ? '/' + site + '/' : '/'
   const prefix = site === 'mr-blog' || site === 'mr-financial-blog' ? site.replaceAll('-', '_') : ''
   const theme = document.documentElement.dataset.theme
-  const optedOut = Reflect.get(window, flag) === true
+  const optedOut = Reflect.get(window, flag) === true && !disabledBySite.has(flag)
   function disable() {
+    if (!optedOut) disabledBySite.add(flag)
     Reflect.set(window, flag, true)
     for (const script of document.scripts) {
       if (script.src === 'https://www.googletagmanager.com/gtag/js?id=' + id) script.remove()
@@ -149,11 +158,12 @@ export function mountSite(site: string, measurementId: string, start: Analytics[
     locale: /^en($|-)/i.test(document.documentElement.lang) ? 'en' : 'zh-TW',
     theme: theme === 'dark' || theme === 'light' ? theme : 'auto',
     analytics: {
-      start(signal) {
+      start(signal, stillAllowed) {
         if (optedOut) return
+        disabledBySite.delete(flag)
         Reflect.set(window, flag, false)
         signal.addEventListener('abort', disable, { once: true })
-        start(signal)
+        start(signal, stillAllowed)
       },
       clear() {
         disable()
