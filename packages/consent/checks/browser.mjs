@@ -337,6 +337,7 @@ try {
   await launcher.close()
 
   const again = await opened()
+  await accept(again)
   await again.waitForFunction(() => performance.getEntriesByType('resource').some(e => e.name.includes('/g/collect')))
   await status(again, 'accepted')
   await click(again, 'Cookie 設定')
