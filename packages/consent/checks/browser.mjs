@@ -13,8 +13,6 @@ assert.equal(renderToString(createElement(Consent, {
 })), '')
 const vanilla = await readFile('dist/consent.global.js', 'utf8')
 console.log('Browser bundle SHA256', createHash('sha256').update(vanilla).digest('hex'))
-// Export the public browser asset for the downstream site validation in this PR.
-for (const chunk of Buffer.from(vanilla).toString('base64').match(/.{1,2048}/g)) console.log('BROWSER_JS', chunk)
 const react = (await build({
   stdin: { contents: `
     import { createElement, StrictMode } from 'react'
@@ -174,11 +172,11 @@ try {
   assert.equal(await sibling.locator('section a').last().getAttribute('href'),'https://ntustray.github.io/mr-legal/mr-financial-blog/en/terms/')
   assert.equal(await sibling.locator('section').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(29, 32, 37)')
   await click(sibling, 'Decline analytics')
-  await sibling.getByText('Analytics declined', {exact:true}).waitFor()
+  await button(sibling, 'Cookie settings').getByText('Analytics declined', {exact:true}).waitFor()
   await click(sibling, 'Cookie settings')
   await checkbox(sibling).check()
   await click(sibling, 'Save settings')
-  await sibling.getByText('Analytics accepted', {exact:true}).waitFor()
+  await button(sibling, 'Cookie settings').getByText('Analytics accepted', {exact:true}).waitFor()
   await sibling.close()
   await page.evaluate(() => localStorage.setItem('mr-consent:mr-blog','{bad'))
   await page.reload()
@@ -297,7 +295,7 @@ try {
     window.dispatchEvent(new Event('focus'))
   })
   await off(delayed)
-  await delayed.getByText('已同意分析 · 瀏覽器阻擋中', {exact:true}).waitFor()
+  await status(delayed, 'accepted', true)
   assert.equal(await delayed.evaluate(() => window.handle.getDecision()), 'rejected')
   assert.equal((await stored(delayed)).decision, 'accepted')
   assert.ok(!(await delayed.evaluate(() => document.cookie)).includes('mr_blog_ga'))
