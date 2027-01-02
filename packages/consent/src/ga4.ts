@@ -16,6 +16,9 @@ export function ga4(options: GA4Options): Analytics {
   const path = z.string().check(z.regex(/^\/(?:[a-zA-Z0-9_-]+\/)*$/)).parse(options.cookiePath ?? '/')
   const flag = 'ga-disable-' + id
   const layer = 'mrLayer_' + prefix
+  // Changing a preference is not a navigation. Retry an interrupted load, but
+  // never count a second view of the same document after re-consent.
+  let counted = false
   const allowed = () => {
     const url = new URL(location.href)
     return url.protocol === 'https:' && !url.search && !url.hash &&
@@ -55,7 +58,10 @@ export function ga4(options: GA4Options): Analytics {
           page_location: location.origin + location.pathname, page_referrer: '',
           send_page_view: false
         })
-        tag('event', 'page_view', { send_to: id })
+        if (!counted) {
+          counted = true
+          tag('event', 'page_view', { send_to: id })
+        }
       }
       document.head.append(script)
     },
